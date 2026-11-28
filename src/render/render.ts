@@ -1,0 +1,120 @@
+import { execFileSync } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { chromium, type Page } from "playwright";
+import { COMPONENT_CLASS_ROOTS } from "../sds.js";
+import { auditAccessibility } from "./axe.js";
+import { HARNESS_OUT_DIR, writeHarnessFiles } from "./harness-files.js";
+import { probeLayout } from "./layout-probe.js";
+import { serveDirectory } from "./static-server.js";
+import type { RenderResult } from "./types.js";
+
+const VIEWPORT = { width: 1280, height: 800 };
+const BUILD_TIMEOUT_MS = 180_000;
+/** lets the mocked data providers resolve before anything is measured */
+const SETTLE_MS = 2500;
+const MAX_PAGE_HEIGHT = 8000;
+
+/** Relative to where the CLI runs, so render files carry no home folder. */
+const display = (file: string) => `./${path.relative(process.cwd(), file)}`;
+
+function buildHarness(workspace: string): { ok: boolean; error: string | null } {
+  try {
+    execFileSync("npx", ["vite", "build", "--config", "vite.harness.config.ts"], {
+      cwd: workspace,
+      stdio: "pipe",
+      timeout: BUILD_TIMEOUT_MS,
+    });
+    return { ok: true, error: null };
+  } catch (error) {
+    const e = error as { stderr?: Buffer | null; message?: string };
+    return { ok: false, error: String(e.stderr ?? e.message).slice(0, 2000) };
+  }
+}
+
+/** Opens the built page with every request outside the local server blocked (fonts, picsum images). */
+async function withBuiltPage<T>(
+  workspace: string,
+  use: (page: Page, pageErrors: string[]) => Promise<T>,
+): Promise<T> {
+  const server = await serveDirectory(path.join(workspace, HARNESS_OUT_DIR), "harness.html");
+  const browser = await chromium.launch();
+  try {
+    const context = await browser.newContext({ viewport: VIEWPORT, reducedMotion: "reduce" });
+    const page = await context.newPage();
+    await page.route("**/*", (route) =>
+      route.request().url().startsWith(server.origin) ? route.continue() : route.abort(),
+    );
+    const pageErrors: string[] = [];
+    page.on("pageerror", (e) => pageErrors.push(String(e.message).slice(0, 300)));
+    await page.goto(`${server.origin}harness.html`, { waitUntil: "networkidle" });
+    await page.waitForTimeout(SETTLE_MS);
+    return await use(page, pageErrors);
+  } finally {
+    await browser.close();
+    server.close();
+  }
+}
+
+/**
+ * Builds one example page of a workspace with Vite, screenshots it at 1280px and records its
+ * layout and axe results. Writes <outPrefix>.png and <outPrefix>.render.json.
+ */
+export async function renderPage(workspace: string, page: string, outPrefix: string) {
+  const repo = path.resolve(workspace);
+  mkdirSync(path.dirname(path.resolve(outPrefix)), { recursive: true });
+  writeHarnessFiles(repo, page);
+  const result: RenderResult = {
+    name: page,
+    repo: display(repo),
+    build: buildHarness(repo),
+    axe: null,
+    screenshot: null,
+  };
+  if (result.build.ok) {
+    await withBuiltPage(repo, async (browserPage, pageErrors) => {
+      result.pageErrors = pageErrors;
+      result.rootHtmlLength = (await browserPage.locator("#root").innerHTML()).length;
+      await browserPage.screenshot({ path: `${outPrefix}.png`, fullPage: true });
+      result.screenshot = display(path.resolve(`${outPrefix}.png`));
+      // a viewport as tall as the page, so hit-testing sees all of it (the screenshot is taken)
+      const docHeight = await browserPage.evaluate(() => document.documentElement.scrollHeight);
+      const height = Math.min(Math.max(docHeight, VIEWPORT.height), MAX_PAGE_HEIGHT);
+      await browserPage.setViewportSize({ width: VIEWPORT.width, height });
+      await browserPage.waitForTimeout(300);
+      result.layout = await browserPage.evaluate(probeLayout, COMPONENT_CLASS_ROOTS.source);
+      result.axe = await auditAccessibility(browserPage);
+    });
+  }
+  writeFileSync(`${outPrefix}.render.json`, JSON.stringify(result, null, 2));
+  const summary = {
+    name: page,
+    build: result.build.ok,
+    axe: result.axe?.total,
+    errors: result.pageErrors?.length,
+  };
+  console.log(JSON.stringify(summary));
+  return result;
+}
+
+/**
+ * The self-check tool the agent can call: the same build and screenshot, nothing measured, no
+ * score. Its messages are what the agent reads, so they are kept exactly as in the study.
+ */
+export async function previewPage(workspace: string, page: string, outPrefix: string) {
+  const repo = path.resolve(workspace);
+  mkdirSync(path.dirname(path.resolve(outPrefix)), { recursive: true });
+  writeHarnessFiles(repo, page);
+  const build = buildHarness(repo);
+  if (!build.ok) {
+    console.log(`Build failed:\n${build.error}`);
+    return false;
+  }
+  const errors = await withBuiltPage(repo, async (browserPage, pageErrors) => {
+    await browserPage.screenshot({ path: `${outPrefix}.png`, fullPage: true });
+    return [...pageErrors];
+  });
+  const runtime = errors.length ? `\nRuntime errors:\n${errors.join("\n")}` : "";
+  console.log(`Rendered ${page} to ${outPrefix}.png${runtime}`);
+  return true;
+}

@@ -1,6 +1,7 @@
 import { UsageError, type Command } from "./command.js";
+import { renderCommand } from "./commands/render.js";
 
-const COMMANDS: Command[] = [];
+const COMMANDS: Command[] = [renderCommand];
 
 function help() {
   const width = Math.max(...COMMANDS.map((c) => c.name.length), 0);
