@@ -7,6 +7,7 @@ import { reportCommand } from "./commands/report.js";
 import { runCommand } from "./commands/run.js";
 import { scoreCommand } from "./commands/score.js";
 import { setupCommand } from "./commands/setup.js";
+import { siteDataCommand } from "./commands/site-data.js";
 
 const COMMANDS: Command[] = [
   fetchCommand,
@@ -16,6 +17,7 @@ const COMMANDS: Command[] = [
   reportCommand,
   dataCommand,
   packCommand,
+  siteDataCommand,
   renderCommand,
 ];
 
