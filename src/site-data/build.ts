@@ -9,6 +9,7 @@ import type { StudyConfig } from "../study/config.js";
 import { pageFile, resultFile, type StudyPaths } from "../study/paths.js";
 import { allRuns } from "../study/runs.js";
 import { loadContent } from "./content.js";
+import { copyStreamLogs } from "./logs.js";
 import { buildFacts } from "./facts.js";
 import { runMarks, type RunMarks } from "./marks.js";
 import { pngSize } from "./png-size.js";
@@ -75,12 +76,16 @@ function imageSizes(config: StudyConfig, paths: StudyPaths, runs: SiteRun[]) {
   return sizes;
 }
 
-/** Writes runs.json, facts.json, images.json and marks/<run>.json for the results site. */
+/**
+ * Writes runs.json, facts.json, images.json and marks/<run>.json for the results site, and copies
+ * the runs' event logs next to them.
+ */
 export function buildSiteData(
   config: StudyConfig,
   paths: StudyPaths,
   contentFile: string,
   outDir: string,
+  logsDir: string,
 ) {
   const content = loadContent(contentFile);
   const scored = loadScoredRuns(config, paths);
@@ -88,7 +93,14 @@ export function buildSiteData(
   if (scored.length !== expected) {
     throw new Error(`the site needs every run scored: found ${scored.length} of ${expected}`);
   }
-  const runs = scored.map((r) => siteRun(config, content, r)).sort(siteOrder(config));
+  const logs = copyStreamLogs(
+    paths,
+    scored.map((r) => r.id),
+    logsDir,
+  );
+  const runs = scored
+    .map((r) => siteRun(config, content, r, logs.has(r.id)))
+    .sort(siteOrder(config));
   checkAgainstSummary(paths, runs);
   checkCodeLinks(paths, content.repository, runs);
   const facts = buildFacts({
@@ -107,5 +119,5 @@ export function buildSiteData(
   for (const [id, marks] of Object.entries(marksFor(config, paths, runs))) {
     writeFileSync(path.join(outDir, "marks", `${id}.json`), JSON.stringify(marks));
   }
-  return { runs: runs.length, pooled: facts.pooled };
+  return { runs: runs.length, logs: logs.size, pooled: facts.pooled };
 }

@@ -132,7 +132,7 @@ function rail(r: Run) {
   const bars = BARS.map((b) => barRow(r, b)).join("");
   const score = `<span class="lead">${fid(r.fidelity.score)}</span>`;
   const code = `<a href="${esc(r.codeUrl)}" rel="noopener">Code</a>`;
-  const log = `<a href="${esc(r.logUrl)}" rel="noopener">Log</a>`;
+  const log = r.logUrl ? `<a href="${esc(r.logUrl)}" rel="noopener">Log</a>` : "";
   return `
     <h3 class="verdict" id="insp-verdict">${esc(verdict(r))}</h3>
     <ul class="checks">${checks}</ul>

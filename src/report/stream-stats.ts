@@ -46,11 +46,17 @@ export function streamStats(log: string): StreamStats {
   return stats;
 }
 
-/** From results/<id>.stream.jsonl, or the gzipped copy the published data ships. */
-export function readStreamStats(paths: StudyPaths, id: string): StreamStats | null {
+/** A run's event log: results/<id>.stream.jsonl, or the gzipped copy the published data ships. */
+export function findStreamLog(paths: StudyPaths, id: string) {
   const plain = resultFile(paths, id, ".stream.jsonl");
-  if (existsSync(plain)) return streamStats(readFileSync(plain, "utf8"));
-  const gzipped = `${plain}.gz`;
-  if (existsSync(gzipped)) return streamStats(gunzipSync(readFileSync(gzipped)).toString("utf8"));
+  if (existsSync(plain)) return { file: plain, gzipped: false };
+  if (existsSync(`${plain}.gz`)) return { file: `${plain}.gz`, gzipped: true };
   return null;
+}
+
+export function readStreamStats(paths: StudyPaths, id: string): StreamStats | null {
+  const log = findStreamLog(paths, id);
+  if (!log) return null;
+  const data = readFileSync(log.file);
+  return streamStats((log.gzipped ? gunzipSync(data) : data).toString("utf8"));
 }

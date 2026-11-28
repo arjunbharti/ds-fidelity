@@ -33,7 +33,8 @@ export interface SiteRun {
   issues: Issue[];
   lookNotes: LookNote[];
   codeUrl: string;
-  logUrl: string;
+  /** null for runs without an event log */
+  logUrl: string | null;
   img: string;
 }
 
@@ -51,7 +52,12 @@ function subScores(run: ScoredRun): SiteRun["fidelity"] {
   };
 }
 
-export function siteRun(config: StudyConfig, content: SiteContent, run: ScoredRun): SiteRun {
+export function siteRun(
+  config: StudyConfig,
+  content: SiteContent,
+  run: ScoredRun,
+  hasLog: boolean,
+): SiteRun {
   const { score, key, id } = run;
   const setup = findSetup(config, key.setup);
   const full = score.fileExists ? score : null;
@@ -77,7 +83,7 @@ export function siteRun(config: StudyConfig, content: SiteContent, run: ScoredRu
     issues: issuesOf(score, run.fidelity, config.passThreshold),
     lookNotes: lookNotes(full?.fidelity?.notes ?? []),
     codeUrl: link(content.links.code),
-    logUrl: link(content.links.log),
+    logUrl: hasLog ? link(content.links.log) : null,
     img: `img/runs/${id}`,
   };
 }

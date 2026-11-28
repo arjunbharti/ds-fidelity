@@ -2,7 +2,7 @@
   "repository": "https://github.com/arjunbharti/ds-fidelity",
   "links": {
     "code": "{repo}/blob/main/study/sds/runs/{id}/src/examples/{page}.tsx",
-    "log": "{repo}/blob/main/results/{id}.stream.jsonl.gz",
+    "log": "logs/{id}.stream.jsonl.gz",
     "writeup": "{repo}/blob/main/docs/phase2-results.md"
   },
   "pValues": {

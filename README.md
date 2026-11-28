@@ -28,7 +28,7 @@ The rule was fixed before the matrix finished. A run passes only if all four hol
 
 ## Re-score the published runs
 
-You need Node 20 or later. The run data (scores, renders, screenshots, the files each agent wrote, and the full event log of every run except the 18 pilot runs) is one archive attached to the [v1.0 release](https://github.com/arjunbharti/ds-fidelity/releases/tag/v1.0). The files each agent wrote are also committed here, one folder per run in [study/sds/runs/](study/sds/runs).
+You need Node 20 or later. The run data (scores, renders, screenshots, the files each agent wrote, and the full event log of every run except the 18 pilot runs) is one archive attached to the [v1.0 release](https://github.com/arjunbharti/ds-fidelity/releases/tag/v1.0). The files each agent wrote are also committed here, one folder per run in [study/sds/runs/](study/sds/runs). On the results site, each run links to its code here and to its event log, which the site serves itself.
 
 ```sh
 npm ci

@@ -22,7 +22,8 @@ export interface Run {
   issues: { kind: IssueKind; text: string }[];
   lookNotes: { text: string; examples: string[]; count: number }[];
   codeUrl: string;
-  logUrl: string;
+  /** null for the pilot runs, which kept no event log */
+  logUrl: string | null;
   img: string;
 }
 

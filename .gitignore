@@ -9,6 +9,7 @@ release/
 site/dist/
 site/public/data/
 site/public/img/
+site/public/logs/
 site/qa/shots/
 
 .DS_Store

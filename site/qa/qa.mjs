@@ -8,7 +8,7 @@
 //   node qa/qa.mjs --quick                 checks plus a small set of screenshots
 import http from "node:http";
 import path from "node:path";
-import { gzipSync } from "node:zlib";
+import { gunzipSync, gzipSync } from "node:zlib";
 import { mkdirSync, readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { chromium } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
@@ -2099,6 +2099,64 @@ for (const [label, w, h, touch, form] of [
     );
     await ctx.close();
   }
+}
+
+{
+  // the code is committed to the repository; the event logs are served with the site
+  const prefix = `${facts.repo}/blob/main/`;
+  ok(
+    "every run's code link points at its page in the repository",
+    runs.every(
+      (r) =>
+        r.codeUrl.startsWith(prefix) &&
+        r.codeUrl.includes(`/${r.id}/`) &&
+        r.codeUrl.endsWith(`/${r.task}.tsx`),
+    ),
+  );
+  ok(
+    "every log link is the run's own log on this site, or there is none",
+    runs.every((r) => r.logUrl === null || r.logUrl === `logs/${r.id}.stream.jsonl.gz`),
+  );
+  const logged = sorted.find((r) => r.logUrl);
+  const unlogged = sorted.find((r) => !r.logUrl);
+  const { ctx, page } = await open({ w: 1440, h: 900 }, `#/run/${logged.id}`);
+  await page.waitForSelector("dialog.insp[open]");
+  const links = () =>
+    page
+      .locator("#insp .links a")
+      .evaluateAll((as) => as.map((a) => ({ text: a.textContent, href: a.href })));
+  const withLog = await links();
+  eq(
+    "a run with a log links to its code and its log",
+    withLog.map((l) => l.text).join(" "),
+    "Code Log",
+  );
+  const response = await page.request.get(withLog[1].href);
+  const firstEvent = response.ok()
+    ? JSON.parse(
+        gunzipSync(await response.body())
+          .toString("utf8")
+          .split("\n")[0],
+      )
+    : null;
+  ok(
+    "the log is served by the site and is the run's event stream",
+    firstEvent?.type === "system" && firstEvent?.subtype === "init",
+    `${response.status()} ${withLog[1].href}`,
+  );
+  await page.evaluate((id) => {
+    location.hash = `#/run/${id}`;
+  }, unlogged.id);
+  await page.waitForFunction(
+    (id) => document.querySelector("#insp-id")?.textContent === id,
+    unlogged.id,
+  );
+  eq(
+    "a pilot run, which kept no log, shows no Log link",
+    (await links()).map((l) => l.text).join(" "),
+    "Code",
+  );
+  await ctx.close();
 }
 
 /* ── 7. Inspector keyboard, history and touch ──────────────────────────────────────────────────── */
