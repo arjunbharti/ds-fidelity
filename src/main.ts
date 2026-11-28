@@ -2,8 +2,9 @@ import { UsageError, type Command } from "./command.js";
 import { fetchCommand } from "./commands/fetch.js";
 import { renderCommand } from "./commands/render.js";
 import { scoreCommand } from "./commands/score.js";
+import { setupCommand } from "./commands/setup.js";
 
-const COMMANDS: Command[] = [fetchCommand, scoreCommand, renderCommand];
+const COMMANDS: Command[] = [fetchCommand, setupCommand, scoreCommand, renderCommand];
 
 function help() {
   const width = Math.max(...COMMANDS.map((c) => c.name.length), 0);
