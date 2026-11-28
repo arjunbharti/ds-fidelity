@@ -1,0 +1,98 @@
+# ds-fidelity
+
+What actually helps a coding agent build a design correctly on a design system?
+
+By Arjun Bharti. Results site: https://arjunbharti.github.io/ds-fidelity/
+
+![Pass rates for the four setups, one cell per run](docs/hero.png)
+
+I ran Claude Code headless 240 times on Figma's open-source [Simple Design System](https://github.com/figma/sds) (SDS): 6 pages × 4 setups × 2 models (Sonnet and Opus) × 5 runs. Each run gets a 1280px screenshot of one of SDS's example pages and short design notes, and has to rebuild the page with SDS components and tokens.
+
+## What I found
+
+- **Letting the agent screenshot its own page was the one clear win.** With a command that renders its page so it can compare it with the design, 46 of 60 runs passed, against 24 of 60 with SDS's rules file alone (Fisher's exact test, p = 0.0001; Sonnet 21/30 vs 9/30, p = 0.004; Opus 25/30 vs 15/30, p = 0.013). It costs 30–40% more ($0.23 vs $0.17 for Sonnet, $0.47 vs $0.36 for Opus at API prices) and takes longer: a median of 61 s vs 28 s per run for Sonnet and 64 s vs 43 s for Opus.
+- **The rules file cleans the code but doesn't make the page match.** Sonnet's clean-code runs went from 15/30 to 29/30 (p = 0.00006), but its passes only went from 7 to 9 (p = 0.77), and Opus's from 11 to 15 (p = 0.43). The failures moved from hard-coded CSS to pages that look wrong.
+- **Storybook MCP added nothing on SDS:** 20 of 60 passes, against 24 of 60 for the rules file alone (Sonnet p = 0.55, Opus p = 1.0).
+- **Agents trade design-system compliance for fidelity.** On the FAQs page, 28 of 40 runs matched the centred column, but 26 of them did it with custom CSS or inline styles. Only 2 used SDS's own layout props.
+
+The full write-up, with per-page tables and the caveats, is in [docs/phase2-results.md](docs/phase2-results.md). The 18-run pilot that came first is in [docs/phase1-killtest.md](docs/phase1-killtest.md).
+
+## What a pass means
+
+The rule was fixed before the matrix finished. A run passes only if all four hold:
+
+- **It builds:** `vite build` passes, no new type errors, no runtime errors.
+- **Clean code:** no inline styles, no hard-coded colours or sizes, no new CSS files, no raw HTML where SDS has a component, no home-made components that render raw HTML, no edits to the design system.
+- **Matches the design:** fidelity of at least 0.90, the mean of five checks against the human-written page: text present, horizontal alignment, vertical alignment, typography, and look-defining variants such as `tag-variant-*`.
+- **No new accessibility problems:** no more axe violations than the human-written page.
+
+## Re-score the published runs
+
+You need Node 20 or later. The run data (scores, renders, screenshots, the files each agent wrote, and the full event log of every run except the 18 pilot runs) is one archive attached to the [v1.0 release](https://github.com/arjunbharti/ds-fidelity/releases/tag/v1.0).
+
+```sh
+npm ci
+npx ds-fidelity data ds-fidelity-sds-240-runs.tar.gz   # unpacks into results/
+npx ds-fidelity report                                 # results/summary.md and summary.json
+```
+
+`report` rebuilds the tables, medians and Fisher's exact tests from the score files. To run the scorer itself again (type check, Vite build, render, hygiene, fidelity, axe):
+
+```sh
+npx playwright install chromium
+npx ds-fidelity fetch            # SDS at 05525f7 into work/, then renders the six reference pages
+npx ds-fidelity setup --restore  # one workspace per run, with the files its agent wrote
+npx ds-fidelity score --concurrency 4
+npx ds-fidelity report
+```
+
+Each workspace is a full copy of SDS, `node_modules` included. On macOS that is an APFS clone and takes no extra space; elsewhere it is about 300 MB, so pass run IDs to `setup` and `score` (for example `FAQs-render-opus-1`) to work on a few runs at a time.
+
+Fidelity is measured in pixels, so `fetch` compares its renders of the human-written pages with the stored ones and tells you if fonts or Chromium on your machine move anything. `score --reuse-renders` skips rendering and scores against the stored renders.
+
+## Run your own matrix
+
+This needs [Claude Code](https://docs.claude.com/en/docs/claude-code). All 240 runs cost $72.02 at API prices.
+
+```sh
+npx ds-fidelity fetch --storybook                  # also the Storybook 10 copy for the MCP setup
+npx ds-fidelity setup
+(cd work/sds-storybook10 && npm run storybook) &   # serves the MCP endpoint on :6006
+npx ds-fidelity run --concurrency 6                # skips finished runs, so it can be resumed
+npx ds-fidelity score --concurrency 4
+npx ds-fidelity report
+```
+
+The study is defined in [study/sds/config.json](study/sds/config.json): the pages, the setups (the sentence each one adds to the prompt and the tools it allows), the models, the number of runs, the pass threshold and the planned comparisons. Edit it to run a different matrix on SDS.
+
+## Limitations
+
+- One design system (small and well documented) and one agent (Claude Code). Results may not transfer to bigger or messier systems.
+- The self-check uses the same renderer as the scorer, so part of its gain may come from seeing what the grader sees.
+- The hygiene rules and the 0.90 threshold are judgement calls, fixed before the results came in. Under a stricter helper-component rule the Opus-only gain is not significant (p = 0.19); Sonnet and pooled still are.
+- Fidelity checks how it looks at 1280px, not behaviour (toggles, sorting) or mobile layouts.
+- Five runs per page, setup and model, so single cells are noisy. Read the pooled numbers.
+
+## Repository layout
+
+| Path             | What                                                                                                         |
+| ---------------- | ------------------------------------------------------------------------------------------------------------ |
+| `study/sds/`     | The study: config, design notes, a reference screenshot and render per page, the Storybook 10 patch          |
+| `src/render/`    | Builds one page with Vite, screenshots it at 1280px, records visible text, typography and variants, runs axe |
+| `src/score/`     | Hygiene from the TypeScript AST, fidelity against the reference render, pixel diff, `tsc`                    |
+| `src/agent/`     | The prompt, the Claude Code arguments and the event-stream summary                                           |
+| `src/workspace/` | One isolated workspace per run                                                                               |
+| `src/report/`    | Pass rule, tables, medians; `src/stats/` has Fisher's exact test                                             |
+| `src/data/`      | The release archive: packing (with a privacy check) and unpacking                                            |
+| `src/site-data/` | The data behind the results site                                                                             |
+| `site/`          | The results site (Vite and plain TypeScript) and its Playwright QA                                           |
+| `test/`          | Vitest; runs without SDS or a browser                                                                        |
+| `docs/`          | The write-ups                                                                                                |
+
+`work/`, `results/` and `release/` are generated and not committed.
+
+To build the site after `data`: `npm --prefix site ci`, `npm run site:data`, then `npm --prefix site run build` (and `npm --prefix site run qa` to check it).
+
+## Licence
+
+MIT, see [LICENSE](LICENSE). SDS is © Figma and MIT-licensed; the reference screenshots are renders of its example pages.
