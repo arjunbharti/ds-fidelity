@@ -26,6 +26,17 @@ function checkAgainstSummary(paths: StudyPaths, runs: SiteRun[]) {
   }
 }
 
+/** Every code link must name a file in this repository, so none can break once published. */
+function checkCodeLinks(paths: StudyPaths, repository: string, runs: SiteRun[]) {
+  const prefix = `${repository}/blob/main/`;
+  for (const run of runs) {
+    const file = run.codeUrl.startsWith(prefix) ? run.codeUrl.slice(prefix.length) : null;
+    if (!file || !existsSync(path.join(paths.root, file))) {
+      throw new Error(`${run.id}: the code link ${run.codeUrl} is not a file in this repository`);
+    }
+  }
+}
+
 /** Per-run difference marks; they must reproduce the run's stored fidelity sub-scores exactly. */
 function marksFor(config: StudyConfig, paths: StudyPaths, runs: SiteRun[]) {
   const refs = new Map(
@@ -79,6 +90,7 @@ export function buildSiteData(
   }
   const runs = scored.map((r) => siteRun(config, content, r)).sort(siteOrder(config));
   checkAgainstSummary(paths, runs);
+  checkCodeLinks(paths, content.repository, runs);
   const facts = buildFacts({
     config,
     paths,

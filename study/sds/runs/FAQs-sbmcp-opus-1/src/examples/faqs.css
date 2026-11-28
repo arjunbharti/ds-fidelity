@@ -1,0 +1,4 @@
+.faqs-accordion {
+  max-width: calc(var(--sds-size-space-4000) * 5);
+  width: 100%;
+}

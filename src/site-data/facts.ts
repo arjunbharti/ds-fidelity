@@ -45,11 +45,11 @@ function checkExcerpt(
 ) {
   const lines = (text: string) => text.split("\n").map((l) => l.trim());
   for (const { path: rel, code } of excerpt.files) {
-    const file = path.join(paths.code, excerpt.run, rel);
+    const file = path.join(paths.agentCode, excerpt.run, rel);
     const have = lines(readFileSync(file, "utf8"));
     const want = lines(code);
     const found = have.some((_, i) => want.every((line, j) => have[i + j] === line));
-    if (!found) throw new Error(`excerpt not found in results/code/${excerpt.run}/${rel}`);
+    if (!found) throw new Error(`excerpt not found in ${excerpt.run}/${rel}`);
   }
 }
 

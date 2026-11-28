@@ -28,7 +28,7 @@ The rule was fixed before the matrix finished. A run passes only if all four hol
 
 ## Re-score the published runs
 
-You need Node 20 or later. The run data (scores, renders, screenshots, the files each agent wrote, and the full event log of every run except the 18 pilot runs) is one archive attached to the [v1.0 release](https://github.com/arjunbharti/ds-fidelity/releases/tag/v1.0).
+You need Node 20 or later. The run data (scores, renders, screenshots, the files each agent wrote, and the full event log of every run except the 18 pilot runs) is one archive attached to the [v1.0 release](https://github.com/arjunbharti/ds-fidelity/releases/tag/v1.0). The files each agent wrote are also committed here, one folder per run in [study/sds/runs/](study/sds/runs).
 
 ```sh
 npm ci
@@ -75,19 +75,19 @@ The study is defined in [study/sds/config.json](study/sds/config.json): the page
 
 ## Repository layout
 
-| Path             | What                                                                                                         |
-| ---------------- | ------------------------------------------------------------------------------------------------------------ |
-| `study/sds/`     | The study: config, design notes, a reference screenshot and render per page, the Storybook 10 patch          |
-| `src/render/`    | Builds one page with Vite, screenshots it at 1280px, records visible text, typography and variants, runs axe |
-| `src/score/`     | Hygiene from the TypeScript AST, fidelity against the reference render, pixel diff, `tsc`                    |
-| `src/agent/`     | The prompt, the Claude Code arguments and the event-stream summary                                           |
-| `src/workspace/` | One isolated workspace per run                                                                               |
-| `src/report/`    | Pass rule, tables, medians; `src/stats/` has Fisher's exact test                                             |
-| `src/data/`      | The release archive: packing (with a privacy check) and unpacking                                            |
-| `src/site-data/` | The data behind the results site                                                                             |
-| `site/`          | The results site (Vite and plain TypeScript) and its Playwright QA                                           |
-| `test/`          | Vitest; runs without SDS or a browser                                                                        |
-| `docs/`          | The write-ups                                                                                                |
+| Path             | What                                                                                                                                         |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `study/sds/`     | The study: config, design notes, a reference screenshot and render per page, the Storybook 10 patch, and the code each agent wrote (`runs/`) |
+| `src/render/`    | Builds one page with Vite, screenshots it at 1280px, records visible text, typography and variants, runs axe                                 |
+| `src/score/`     | Hygiene from the TypeScript AST, fidelity against the reference render, pixel diff, `tsc`                                                    |
+| `src/agent/`     | The prompt, the Claude Code arguments and the event-stream summary                                                                           |
+| `src/workspace/` | One isolated workspace per run                                                                                                               |
+| `src/report/`    | Pass rule, tables, medians; `src/stats/` has Fisher's exact test                                                                             |
+| `src/data/`      | The release archive: packing (with a privacy check) and unpacking                                                                            |
+| `src/site-data/` | The data behind the results site                                                                                                             |
+| `site/`          | The results site (Vite and plain TypeScript) and its Playwright QA                                                                           |
+| `test/`          | Vitest; runs without SDS or a browser                                                                                                        |
+| `docs/`          | The write-ups                                                                                                                                |
 
 `work/`, `results/` and `release/` are generated and not committed.
 

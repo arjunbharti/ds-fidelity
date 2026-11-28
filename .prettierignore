@@ -10,6 +10,8 @@ site/package-lock.json
 # study inputs are stored exactly as the study used them
 study/**/*.render.json
 study/**/briefs.json
+# the code each agent wrote, kept exactly as written
+study/sds/runs/
 # verbatim agent code used as test fixtures
 test/fixtures/
 # kept as written: prettier would add whitespace inside the theme icon's <svg> and reflow the

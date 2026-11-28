@@ -13,6 +13,8 @@ export interface StudyPaths {
   briefs: string;
   /** reference screenshots and renders, one pair per page */
   pages: string;
+  /** the files each agent wrote, one folder per run, committed with the study */
+  agentCode: string;
   patches: string;
   work: string;
   /** pristine design system checkout, cloned into every run workspace */
@@ -37,6 +39,7 @@ export function studyPaths(configFile: string, root = process.cwd()): StudyPaths
     configFile: config,
     briefs: path.join(studyDir, "briefs.json"),
     pages: path.join(studyDir, "pages"),
+    agentCode: path.join(studyDir, "runs"),
     patches: path.join(studyDir, "patches"),
     work,
     sds: path.join(work, "sds"),
