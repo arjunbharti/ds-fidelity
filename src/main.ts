@@ -1,5 +1,7 @@
 import { UsageError, type Command } from "./command.js";
+import { dataCommand } from "./commands/data.js";
 import { fetchCommand } from "./commands/fetch.js";
+import { packCommand } from "./commands/pack.js";
 import { renderCommand } from "./commands/render.js";
 import { reportCommand } from "./commands/report.js";
 import { runCommand } from "./commands/run.js";
@@ -12,6 +14,8 @@ const COMMANDS: Command[] = [
   runCommand,
   scoreCommand,
   reportCommand,
+  dataCommand,
+  packCommand,
   renderCommand,
 ];
 
