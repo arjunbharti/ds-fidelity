@@ -31,7 +31,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "check": "npm run typecheck && npm run format:check && npm test"
+    "check": "npm run typecheck && npm run format:check && npm test",
+    "site:data": "node dist/cli.js site-data && npm --prefix site run images"
   },
   "dependencies": {
     "@axe-core/playwright": "4.14.1",

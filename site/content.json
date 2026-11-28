@@ -1,0 +1,89 @@
+{
+  "repository": "https://github.com/arjunbharti/ds-fidelity",
+  "links": {
+    "code": "{repo}/blob/main/results/code/{id}/src/examples/{page}.tsx",
+    "log": "{repo}/blob/main/results/{id}.stream.jsonl.gz",
+    "writeup": "{repo}/blob/main/docs/phase2-results.md"
+  },
+  "pValues": {
+    "note": "Fisher's exact test, two-sided",
+    "selfCheckVsRules": {
+      "sonnet": 0.004,
+      "opus": 0.013,
+      "pooled": 0.0001
+    },
+    "rulesVsBare": {
+      "sonnet": 0.77,
+      "opus": 0.43
+    },
+    "storybookVsRules": {
+      "sonnet": 0.55,
+      "opus": 1.0
+    }
+  },
+  "passRule": [
+    "It builds: vite build passes, no new type errors, no runtime errors",
+    "Clean code: no inline styles, no hard-coded colours or sizes, no new CSS files, no raw HTML where SDS has a component, no home-made components that render raw HTML, no edits to the design system",
+    "Matches the design: fidelity of at least 0.90, the mean of five checks against the human-written page (text present, horizontal alignment, vertical alignment, typography, look-defining variants)",
+    "No new accessibility problems: no more axe violations than the human-written page"
+  ],
+  "rulesHygiene": {
+    "model": "sonnet",
+    "p": 0.00006
+  },
+  "findings": {
+    "faqs": {
+      "runs": 40,
+      "layoutMatched": 28,
+      "matchedWithCss": 26,
+      "dsWay": 2,
+      "dsWayRuns": ["FAQs-rules-opus-3", "FAQs-sbmcp-opus-2"],
+      "hackExamples": ["max-width: 800px", "calc(var(--sds-size-space-4000) * 5)"],
+      "hackExcerpt": {
+        "run": "FAQs-render-sonnet-2",
+        "files": [
+          {
+            "path": "src/examples/faqs.css",
+            "code": ".faqs-content {\n  max-width: 800px;\n}"
+          },
+          {
+            "path": "src/examples/FAQs.tsx",
+            "code": "<Flex\n  direction=\"column\"\n  container\n  gap=\"1200\"\n  alignSecondary=\"stretch\"\n  className=\"faqs-content\"\n>"
+          }
+        ]
+      },
+      "dsWayExcerpt": {
+        "run": "FAQs-rules-opus-3",
+        "files": [
+          {
+            "path": "src/examples/FAQs.tsx",
+            "code": "<Flex direction=\"row\" type=\"third\" alignPrimary=\"center\">\n  <FlexItem size=\"major\">\n    <Accordion>"
+          }
+        ]
+      }
+    },
+    "examples": {
+      "hero": {
+        "design": "ProductDetails",
+        "run": "ProductDetails-rules-sonnet-2",
+        "why": "Rules-only Sonnet run: product image dropped, everything shifted left, solid green tag that fails contrast."
+      },
+      "selfCheck": {
+        "before": "PricingGrid-rules-sonnet-1",
+        "after": "PricingGrid-render-sonnet-1",
+        "why": "Same page, same model. Rules only: 1 of 5 Sonnet runs passed (cards squeezed left). With the self-check: 5 of 5."
+      },
+      "tag": {
+        "run": "ProductDetails-rules-sonnet-2"
+      }
+    },
+    "tagContrast": "On ProductDetails, Sonnet kept choosing the solid green tag instead of the light one in the design. That variant fails WCAG contrast."
+  },
+  "caveats": [
+    "One design system (small and well documented) and one agent (Claude Code). Results may not transfer to bigger or messier systems.",
+    "The self-check uses the same renderer as the scorer, so part of its gain may come from seeing what the grader sees.",
+    "The hygiene rules and the 0.90 threshold are judgement calls, fixed before the results came in. Under a stricter helper-component rule the Opus-only gain is not significant (p = 0.19); Sonnet and pooled still are.",
+    "Fidelity checks how it looks at 1280px, not behaviour (toggles, sorting) or mobile layouts.",
+    "Five runs per page, setup and model, so single cells are noisy. Read the pooled numbers."
+  ]
+}

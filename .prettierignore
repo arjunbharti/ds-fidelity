@@ -12,3 +12,6 @@ study/**/*.render.json
 study/**/briefs.json
 # verbatim agent code used as test fixtures
 test/fixtures/
+# kept as written: prettier would add whitespace inside the theme icon's <svg> and reflow the
+# <noscript> text, which changes the page's DOM
+site/index.html

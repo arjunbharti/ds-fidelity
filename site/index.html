@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ds-fidelity: what helps an AI coding agent build a design correctly</title>
+    <meta
+      name="description"
+      content="An open experiment: Claude Code rebuilt six pages of Figma's Simple Design System 240 times under four setups. Letting the agent screenshot its own page was the one thing that clearly helped."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#F3F3F0" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0F1110" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23F3F3F0'/%3E%3Crect x='3' y='3' width='10' height='10' fill='%23111312'/%3E%3C/svg%3E" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2" />
+    <script>
+      try {
+        var t = localStorage.getItem("ds-fidelity-theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <a class="skip" href="#top">Skip to the results</a>
+    <header class="hd wrap">
+      <a class="wordmark" href="#top">ds-fidelity</a>
+      <nav aria-label="Sections">
+        <a href="#runs">Runs</a>
+        <a class="nav-wide" href="#method">Method</a>
+        <a class="nav-wide" href="https://github.com/arjunbharti/ds-fidelity" rel="noopener">GitHub</a>
+        <button class="ib" id="theme" type="button" hidden>
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7.25" /><path d="M8 .75a7.25 7.25 0 0 1 0 14.5z" /></svg>
+        </button>
+      </nav>
+    </header>
+
+    <main>
+      <section id="top" class="hero wrap" aria-labelledby="h1" tabindex="-1">
+        <div id="hero"><h1 id="h1">Let the agent look at its own work.</h1></div>
+      </section>
+      <div id="app"></div>
+    </main>
+    <footer id="foot" class="foot wrap"></footer>
+
+    <noscript>
+      <p class="wrap noscript">
+        This page draws its charts and screenshots with JavaScript. The full write-up is at
+        <a href="https://github.com/arjunbharti/ds-fidelity/blob/main/docs/phase2-results.md">github.com/arjunbharti/ds-fidelity</a>.
+      </p>
+    </noscript>
+    <dialog id="insp" class="insp" aria-labelledby="insp-pos" tabindex="-1"></dialog>
+    <div id="pv" class="pv" aria-hidden="true"></div>
+  </body>
+</html>
