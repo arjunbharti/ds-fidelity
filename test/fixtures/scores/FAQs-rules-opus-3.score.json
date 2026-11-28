@@ -1,0 +1,66 @@
+{
+  "id": "FAQs-rules-opus-3",
+  "task": "FAQs",
+  "cond": "rules",
+  "model": "opus",
+  "rep": 3,
+  "turns": 11,
+  "costUsd": 0.38087200000000004,
+  "agentError": false,
+  "seconds": 43,
+  "fileExists": true,
+  "changed": {
+    "added": [],
+    "modified": [],
+    "deleted": []
+  },
+  "libraryEdits": 0,
+  "sdsElements": 19,
+  "intrinsicElements": 0,
+  "sdsShare": 1,
+  "bypassed": 0,
+  "bypassedTags": {},
+  "customComponents": [],
+  "customElements": 0,
+  "styleProps": 0,
+  "forbiddenImports": [],
+  "hardcoded": 0,
+  "hardcodedSamples": [],
+  "tokenRefs": 0,
+  "newCssFiles": 0,
+  "newComponentFiles": 0,
+  "tsc": {
+    "total": 7,
+    "inTarget": 0,
+    "targetLines": []
+  },
+  "viteBuild": true,
+  "pageErrors": 0,
+  "axeSerious": 0,
+  "axeTotal": 0,
+  "axeRefTotal": 0,
+  "axeIds": [],
+  "visual": {
+    "mismatchPct": 0,
+    "heightRef": 800,
+    "heightRun": 800
+  },
+  "fidelity": {
+    "textRecall": 1,
+    "xAligned": 1,
+    "yAligned": 1,
+    "typography": 1,
+    "layoutVariants": 0.976,
+    "componentVariants": 1,
+    "images": {
+      "ref": 5,
+      "run": 5
+    },
+    "score": 1,
+    "notes": []
+  },
+  "builds": true,
+  "hygiene": true,
+  "clean": true,
+  "helperComponents": []
+}
