@@ -1,0 +1,58 @@
+{
+  "question": "What actually helps a coding agent build a design correctly on a design system?",
+  "designSystem": {
+    "name": "Simple Design System (SDS)",
+    "by": "Figma",
+    "license": "MIT",
+    "url": "https://github.com/figma/sds",
+    "repository": "https://github.com/figma/sds.git",
+    "commit": "05525f75192a3aa5d5690c5e41277ebd19d2efe1"
+  },
+  "agent": "Claude Code 2.1.332, headless",
+  "pages": ["FAQs", "ProductDetails", "PricingGrid", "WelcomeHero", "PanelSections", "ProductGrid"],
+  "models": [
+    { "id": "sonnet", "label": "Claude Sonnet" },
+    { "id": "opus", "label": "Claude Opus" }
+  ],
+  "reps": 5,
+  "passThreshold": 0.9,
+  "prompt": "Implement this design in this codebase. Create src/examples/{page}.tsx exporting a named React component {page} that recreates the UI section shown in task/{page}.png (a 1280px-wide desktop render of the design). App.tsx already imports and renders it. {brief} When you are done, make sure 'npx tsc --noEmit -p .' reports no errors in your file (errors in other files already existed and can be ignored).",
+  "allowedTools": ["Bash(npx tsc:*)", "Bash(ls:*)"],
+  "setups": [
+    {
+      "id": "bare",
+      "label": "No rules",
+      "description": "All of SDS's AGENTS.md rules files removed. The agent gets the screenshot and design notes only.",
+      "rulesFiles": false
+    },
+    {
+      "id": "rules",
+      "label": "Rules file",
+      "description": "SDS's own 10 AGENTS.md rules files, loaded through CLAUDE.md.",
+      "rulesFiles": true
+    },
+    {
+      "id": "render",
+      "label": "Self-check",
+      "description": "Rules, plus one command that renders the agent's component headlessly at 1280px and saves a screenshot it can open and compare with the design. The tool returns a picture, never a score.",
+      "rulesFiles": true,
+      "selfCheck": true,
+      "prompt": "You can run 'npm run preview:design' to render your component in a headless browser at 1280px wide; it writes task/preview.png, which you can open and compare with task/{page}.png. Iterate until it matches the design.",
+      "allowedTools": ["Bash(npm run preview:design)"]
+    },
+    {
+      "id": "sbmcp",
+      "label": "Storybook MCP",
+      "description": "Rules, plus SDS's component docs served through Storybook 10's MCP server.",
+      "rulesFiles": true,
+      "prompt": "Component documentation for this design system is available through the storybook MCP tools.",
+      "allowedTools": ["mcp__storybook"],
+      "mcpServers": { "storybook": { "type": "http", "url": "http://127.0.0.1:6006/mcp" } }
+    }
+  ],
+  "comparisons": [
+    { "id": "selfCheckVsRules", "setup": "render", "baseline": "rules" },
+    { "id": "rulesVsBare", "setup": "rules", "baseline": "bare" },
+    { "id": "storybookVsRules", "setup": "sbmcp", "baseline": "rules" }
+  ]
+}

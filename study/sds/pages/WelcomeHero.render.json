@@ -1,0 +1,76 @@
+{
+  "name": "WelcomeHero",
+  "repo": "./reference",
+  "build": {
+    "ok": true,
+    "error": null
+  },
+  "axe": {
+    "violations": [],
+    "seriousOrCritical": 0,
+    "total": 0
+  },
+  "screenshot": "tasks/WelcomeHero.png",
+  "pageErrors": [],
+  "rootHtmlLength": 1062,
+  "layout": {
+    "texts": [
+      {
+        "t": "Welcome Home",
+        "x": 373,
+        "y": 64,
+        "w": 535,
+        "h": 83,
+        "fs": "72px",
+        "fw": "700",
+        "c": "rgb(30, 30, 30)"
+      },
+      {
+        "t": "We're happy to have you.",
+        "x": 459,
+        "y": 155,
+        "w": 361,
+        "h": 37,
+        "fs": "32px",
+        "fw": "400",
+        "c": "rgb(30, 30, 30)"
+      },
+      {
+        "t": "Get updates",
+        "x": 701,
+        "y": 251,
+        "w": 87,
+        "h": 18,
+        "fs": "16px",
+        "fw": "400",
+        "c": "rgb(30, 30, 30)"
+      }
+    ],
+    "classes": [
+      "section-variant-stroke",
+      "section-padding-top-1600",
+      "section-padding-bottom-1600",
+      "flex-container",
+      "flex-align-primary-center",
+      "flex-align-secondary-center",
+      "flex-direction-column",
+      "flex-type-third",
+      "flex-gap-1200",
+      "flex-wrap",
+      "text-content-title",
+      "flex-align-primary-start",
+      "flex-align-secondary-start",
+      "flex-direction-column",
+      "flex-type-auto",
+      "flex-gap-200",
+      "text-align-center",
+      "text-title-hero",
+      "text-align-center",
+      "text-subtitle",
+      "button-size-medium",
+      "button-variant-neutral"
+    ],
+    "images": [],
+    "docHeight": 800
+  }
+}

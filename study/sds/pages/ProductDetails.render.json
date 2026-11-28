@@ -1,0 +1,222 @@
+{
+  "name": "ProductDetails",
+  "repo": "./reference",
+  "build": {
+    "ok": true,
+    "error": null
+  },
+  "axe": {
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": 2,
+        "targets": [
+          {
+            "target": "#react-aria4060395644-\\:r7\\:",
+            "html": "<span id=\"react-aria4060395644-:r7:\" class=\"select-value\" data-rac=\"\" data-placeholder=\"true\">Select color...</span>",
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.09 (foreground color: #b3b3b3, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast rat"
+          },
+          {
+            "target": "#react-aria4060395644-\\:rh\\:",
+            "html": "<span id=\"react-aria4060395644-:rh:\" class=\"select-value\" data-rac=\"\" data-placeholder=\"true\">Select quantity...</span>",
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.09 (foreground color: #b3b3b3, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast rat"
+          }
+        ]
+      }
+    ],
+    "seriousOrCritical": 2,
+    "total": 2
+  },
+  "screenshot": "tasks/ProductDetails.png",
+  "pageErrors": [],
+  "rootHtmlLength": 7168,
+  "layout": {
+    "texts": [
+      {
+        "t": "Ergonomic Office Chair",
+        "x": 664,
+        "y": 66,
+        "w": 268,
+        "h": 28,
+        "fs": "24px",
+        "fw": "600",
+        "c": "rgb(30, 30, 30)"
+      },
+      {
+        "t": "30% Off",
+        "x": 948,
+        "y": 71,
+        "w": 58,
+        "h": 18,
+        "fs": "16px",
+        "fw": "400",
+        "c": "rgb(2, 84, 45)"
+      },
+      {
+        "t": "129.99",
+        "x": 682,
+        "y": 112,
+        "w": 147,
+        "h": 55,
+        "fs": "48px",
+        "fw": "700",
+        "c": "rgb(30, 30, 30)"
+      },
+      {
+        "t": "Experience all-day comfort with our Ergonomic Office Chair, featuring adjustable lumbar support, breathable mesh back, and smooth-rolling casters. Perfect for home or office use.",
+        "x": 664,
+        "y": 186,
+        "w": 567,
+        "h": 69,
+        "fs": "16px",
+        "fw": "400",
+        "c": "rgb(30, 30, 30)"
+      },
+      {
+        "t": "Color",
+        "x": 664,
+        "y": 276,
+        "w": 38,
+        "h": 18,
+        "fs": "16px",
+        "fw": "400",
+        "c": "rgb(30, 30, 30)"
+      },
+      {
+        "t": "Select color...",
+        "x": 680,
+        "y": 312,
+        "w": 96,
+        "h": 18,
+        "fs": "16px",
+        "fw": "400",
+        "c": "rgb(179, 179, 179)"
+      },
+      {
+        "t": "Quantity",
+        "x": 903,
+        "y": 276,
+        "w": 60,
+        "h": 18,
+        "fs": "16px",
+        "fw": "400",
+        "c": "rgb(30, 30, 30)"
+      },
+      {
+        "t": "Select quantity...",
+        "x": 919,
+        "y": 312,
+        "w": 117,
+        "h": 18,
+        "fs": "16px",
+        "fw": "400",
+        "c": "rgb(179, 179, 179)"
+      },
+      {
+        "t": "Add",
+        "x": 1176,
+        "y": 311,
+        "w": 28,
+        "h": 18,
+        "fs": "16px",
+        "fw": "400",
+        "c": "rgb(245, 245, 245)"
+      },
+      {
+        "t": "Product Details",
+        "x": 680,
+        "y": 375,
+        "w": 117,
+        "h": 18,
+        "fs": "16px",
+        "fw": "600",
+        "c": "rgb(30, 30, 30)"
+      }
+    ],
+    "classes": [
+      "section-variant-stroke",
+      "section-padding-top-1600",
+      "section-padding-bottom-1600",
+      "flex-container",
+      "flex-align-primary-start",
+      "flex-align-secondary-start",
+      "flex-direction-row",
+      "flex-type-half",
+      "flex-gap-1200",
+      "flex-wrap",
+      "image-placeholder",
+      "image-aspect-ratio-4-3",
+      "image-size-large",
+      "image-variant-rounded",
+      "image-loading",
+      "image-aspect-ratio-4-3",
+      "image-size-large",
+      "image-variant-rounded",
+      "image-loading",
+      "flex-item",
+      "flex-item-size-half",
+      "flex-align-primary-start",
+      "flex-align-secondary-stretch",
+      "flex-direction-column",
+      "flex-type-auto",
+      "flex-gap-400",
+      "flex-align-primary-start",
+      "flex-align-secondary-center",
+      "flex-direction-row",
+      "flex-type-auto",
+      "flex-gap-200",
+      "text-heading",
+      "tag-scheme-positive",
+      "tag-variant-secondary",
+      "flex-item",
+      "flex-align-primary-start",
+      "flex-align-secondary-start",
+      "flex-direction-column",
+      "flex-type-auto",
+      "flex-gap-200",
+      "text-price",
+      "text-price-size-large",
+      "text-title-page",
+      "text-price-currency",
+      "text-body-base",
+      "text-line-height-body",
+      "flex-item",
+      "flex-align-primary-start",
+      "flex-align-secondary-end",
+      "flex-direction-row",
+      "flex-type-auto",
+      "flex-gap-200",
+      "flex-wrap",
+      "flex-item",
+      "flex-item-size-fill",
+      "icon-size-16",
+      "flex-item",
+      "flex-item-size-fill",
+      "icon-size-16",
+      "button-size-medium",
+      "button-variant-primary",
+      "icon-size-16",
+      "accordion-item",
+      "accordion-item-title",
+      "accordion-item-indicator",
+      "icon-size-20",
+      "accordion-item-content"
+    ],
+    "images": [
+      {
+        "x": 40,
+        "y": 64,
+        "w": 576,
+        "h": 480
+      },
+      {
+        "x": 1204,
+        "y": 372,
+        "w": 20,
+        "h": 24
+      }
+    ],
+    "docHeight": 800
+  }
+}
