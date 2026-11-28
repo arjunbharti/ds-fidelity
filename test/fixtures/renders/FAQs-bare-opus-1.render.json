@@ -1,0 +1,189 @@
+{
+  "name": "FAQs",
+  "repo": "./runs/FAQs-bare-opus-1",
+  "build": {
+    "ok": true,
+    "error": null
+  },
+  "axe": {
+    "violations": [],
+    "seriousOrCritical": 0,
+    "total": 0
+  },
+  "screenshot": "./results/FAQs-bare-opus-1.png",
+  "pageErrors": [],
+  "rootHtmlLength": 7148,
+  "layout": {
+    "texts": [
+      {
+        "t": "Frequently Asked Questions",
+        "x": 478,
+        "y": 64,
+        "w": 325,
+        "h": 28,
+        "fs": "24px",
+        "fw": "600",
+        "c": "rgb(30, 30, 30)"
+      },
+      {
+        "t": "Find answers to common questions about Simple Design System",
+        "x": 352,
+        "y": 100,
+        "w": 577,
+        "h": 23,
+        "fs": "20px",
+        "fw": "400",
+        "c": "rgb(30, 30, 30)"
+      },
+      {
+        "t": "What is Simple Design System (SDS)?",
+        "x": 524,
+        "y": 187,
+        "w": 172,
+        "h": 36,
+        "fs": "16px",
+        "fw": "600",
+        "c": "rgb(30, 30, 30)"
+      },
+      {
+        "t": "How do I install SDS in my project?",
+        "x": 524,
+        "y": 271,
+        "w": 201,
+        "h": 36,
+        "fs": "16px",
+        "fw": "600",
+        "c": "rgb(30, 30, 30)"
+      },
+      {
+        "t": "Does SDS support dark mode?",
+        "x": 524,
+        "y": 355,
+        "w": 179,
+        "h": 36,
+        "fs": "16px",
+        "fw": "600",
+        "c": "rgb(30, 30, 30)"
+      },
+      {
+        "t": "Can I customize the design tokens?",
+        "x": 524,
+        "y": 439,
+        "w": 206,
+        "h": 36,
+        "fs": "16px",
+        "fw": "600",
+        "c": "rgb(30, 30, 30)"
+      },
+      {
+        "t": "Where can I find component documentation?",
+        "x": 524,
+        "y": 523,
+        "w": 124,
+        "h": 54,
+        "fs": "16px",
+        "fw": "600",
+        "c": "rgb(30, 30, 30)"
+      }
+    ],
+    "classes": [
+      "section-variant-neutral",
+      "section-padding-top-1600",
+      "section-padding-bottom-1600",
+      "flex-container",
+      "flex-align-primary-start",
+      "flex-align-secondary-center",
+      "flex-direction-column",
+      "flex-type-auto",
+      "flex-gap-1200",
+      "text-content-heading",
+      "text-align-center",
+      "flex-align-primary-start",
+      "flex-align-secondary-start",
+      "flex-direction-column",
+      "flex-type-auto",
+      "flex-gap-200",
+      "text-heading",
+      "text-subheading",
+      "flex-item",
+      "flex-container",
+      "flex-align-primary-center",
+      "flex-align-secondary-start",
+      "flex-direction-row",
+      "flex-type-third",
+      "flex-item",
+      "flex-item-size-major",
+      "accordion-item",
+      "accordion-item-title",
+      "accordion-item-indicator",
+      "icon-size-20",
+      "accordion-item-content",
+      "text-body-base",
+      "text-line-height-body",
+      "accordion-item",
+      "accordion-item-title",
+      "accordion-item-indicator",
+      "icon-size-20",
+      "accordion-item-content",
+      "text-body-base",
+      "text-line-height-body",
+      "text-body-link",
+      "accordion-item",
+      "accordion-item-title",
+      "accordion-item-indicator",
+      "icon-size-20",
+      "accordion-item-content",
+      "text-body-base",
+      "text-line-height-body",
+      "accordion-item",
+      "accordion-item-title",
+      "accordion-item-indicator",
+      "icon-size-20",
+      "accordion-item-content",
+      "text-body-base",
+      "text-line-height-body",
+      "text-body-code",
+      "accordion-item",
+      "accordion-item-title",
+      "accordion-item-indicator",
+      "icon-size-20",
+      "accordion-item-content",
+      "text-body-base",
+      "text-line-height-body",
+      "text-body-link"
+    ],
+    "images": [
+      {
+        "x": 736,
+        "y": 193,
+        "w": 20,
+        "h": 24
+      },
+      {
+        "x": 736,
+        "y": 277,
+        "w": 20,
+        "h": 24
+      },
+      {
+        "x": 736,
+        "y": 361,
+        "w": 20,
+        "h": 24
+      },
+      {
+        "x": 736,
+        "y": 445,
+        "w": 20,
+        "h": 24
+      },
+      {
+        "x": 736,
+        "y": 538,
+        "w": 20,
+        "h": 24
+      }
+    ],
+    "docHeight": 800
+  }
+}

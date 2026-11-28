@@ -63,3 +63,10 @@ export const TOKEN_REFERENCE = /var\(--sds-[a-z0-9-]+\)/g;
 
 /** Files that belong to the design system itself; editing them fails hygiene. */
 export const LIBRARY_FILE = /^src\/(ui|data)\/|theme\.css|index\.css/;
+
+/** Layout classes: compared and reported, but not scored (equivalent layouts use different props). */
+export const LAYOUT_CLASS = /^(flex|flex-item|section|grid|panel|hero)-/;
+
+/** Look-defining variants of SDS components: variant, scheme, size and aspect ratio. */
+export const LOOK_CLASS =
+  /^(tag|tag-button|button|section|image|text-price|card|notification|navigation-button|avatar|icon)-(variant|scheme|size|aspect-ratio)-/;
