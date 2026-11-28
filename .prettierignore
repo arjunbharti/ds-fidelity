@@ -10,3 +10,5 @@ site/package-lock.json
 # study inputs are stored exactly as the study used them
 study/**/*.render.json
 study/**/briefs.json
+# verbatim agent code used as test fixtures
+test/fixtures/
