@@ -1,0 +1,49 @@
+{
+  "name": "ds-fidelity",
+  "version": "1.0.0",
+  "description": "Measure whether a coding agent rebuilds a design with a design system's own components and still matches the design.",
+  "keywords": [
+    "design-system",
+    "coding-agent",
+    "claude-code",
+    "benchmark",
+    "playwright"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/arjunbharti/ds-fidelity.git"
+  },
+  "type": "module",
+  "bin": {
+    "ds-fidelity": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepare": "npm run build",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm run format:check && npm test"
+  },
+  "dependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "pixelmatch": "7.2.0",
+    "playwright": "1.65.1",
+    "pngjs": "7.0.0",
+    "typescript": "5.9.3"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "@types/pngjs": "^6.0.5",
+    "prettier": "^3.10.1",
+    "vitest": "^4.1.12"
+  }
+}

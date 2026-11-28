@@ -1,0 +1,12 @@
+dist/
+work/
+results/
+release/
+site/dist/
+site/public/
+site/qa/shots/
+package-lock.json
+site/package-lock.json
+# study inputs are stored exactly as the study used them
+study/**/*.render.json
+study/**/briefs.json
