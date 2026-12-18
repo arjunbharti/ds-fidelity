@@ -8,12 +8,14 @@ import { runCommand } from "./commands/run.js";
 import { scoreCommand } from "./commands/score.js";
 import { setupCommand } from "./commands/setup.js";
 import { siteDataCommand } from "./commands/site-data.js";
+import { widthsCommand } from "./commands/widths.js";
 
 const COMMANDS: Command[] = [
   fetchCommand,
   setupCommand,
   runCommand,
   scoreCommand,
+  widthsCommand,
   reportCommand,
   dataCommand,
   packCommand,

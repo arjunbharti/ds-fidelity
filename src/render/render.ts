@@ -7,7 +7,7 @@ import { auditAccessibility } from "./axe.js";
 import { HARNESS_OUT_DIR, writeHarnessFiles } from "./harness-files.js";
 import { probeLayout } from "./layout-probe.js";
 import { serveDirectory } from "./static-server.js";
-import type { RenderResult } from "./types.js";
+import type { Layout, RenderResult, WidthLayouts } from "./types.js";
 
 const VIEWPORT = { width: 1280, height: 800 };
 const BUILD_TIMEOUT_MS = 180_000;
@@ -36,11 +36,15 @@ function buildHarness(workspace: string): { ok: boolean; error: string | null } 
 async function withBuiltPage<T>(
   workspace: string,
   use: (page: Page, pageErrors: string[]) => Promise<T>,
+  width = VIEWPORT.width,
 ): Promise<T> {
   const server = await serveDirectory(path.join(workspace, HARNESS_OUT_DIR), "harness.html");
   const browser = await chromium.launch();
   try {
-    const context = await browser.newContext({ viewport: VIEWPORT, reducedMotion: "reduce" });
+    const context = await browser.newContext({
+      viewport: { width, height: VIEWPORT.height },
+      reducedMotion: "reduce",
+    });
     const page = await context.newPage();
     await page.route("**/*", (route) =>
       route.request().url().startsWith(server.origin) ? route.continue() : route.abort(),
@@ -54,6 +58,15 @@ async function withBuiltPage<T>(
     await browser.close();
     server.close();
   }
+}
+
+/** Records the page's layout through a viewport as tall as the page, so hit-testing sees all of it. */
+async function measureLayout(browserPage: Page, width: number): Promise<Layout> {
+  const docHeight = await browserPage.evaluate(() => document.documentElement.scrollHeight);
+  const height = Math.min(Math.max(docHeight, VIEWPORT.height), MAX_PAGE_HEIGHT);
+  await browserPage.setViewportSize({ width, height });
+  await browserPage.waitForTimeout(300);
+  return browserPage.evaluate(probeLayout, COMPONENT_CLASS_ROOTS.source);
 }
 
 /**
@@ -77,12 +90,7 @@ export async function renderPage(workspace: string, page: string, outPrefix: str
       result.rootHtmlLength = (await browserPage.locator("#root").innerHTML()).length;
       await browserPage.screenshot({ path: `${outPrefix}.png`, fullPage: true });
       result.screenshot = display(path.resolve(`${outPrefix}.png`));
-      // a viewport as tall as the page, so hit-testing sees all of it (the screenshot is taken)
-      const docHeight = await browserPage.evaluate(() => document.documentElement.scrollHeight);
-      const height = Math.min(Math.max(docHeight, VIEWPORT.height), MAX_PAGE_HEIGHT);
-      await browserPage.setViewportSize({ width: VIEWPORT.width, height });
-      await browserPage.waitForTimeout(300);
-      result.layout = await browserPage.evaluate(probeLayout, COMPONENT_CLASS_ROOTS.source);
+      result.layout = await measureLayout(browserPage, VIEWPORT.width);
       result.axe = await auditAccessibility(browserPage);
     });
   }
@@ -117,4 +125,37 @@ export async function previewPage(workspace: string, page: string, outPrefix: st
   const runtime = errors.length ? `\nRuntime errors:\n${errors.join("\n")}` : "";
   console.log(`Rendered ${page} to ${outPrefix}.png${runtime}`);
   return true;
+}
+
+/**
+ * Builds one example page and records its layout at each width, each in a fresh browser, exactly
+ * as renderPage does at 1280px. For scoring at widths the agent never saw. Writes
+ * <outPrefix>.layouts.json.
+ */
+export async function measureWidths(
+  workspace: string,
+  page: string,
+  outPrefix: string,
+  widths: number[],
+): Promise<WidthLayouts> {
+  const repo = path.resolve(workspace);
+  mkdirSync(path.dirname(path.resolve(outPrefix)), { recursive: true });
+  writeHarnessFiles(repo, page);
+  const result: WidthLayouts = { build: buildHarness(repo).ok, layouts: {} };
+  if (result.build) {
+    for (const width of widths) {
+      try {
+        result.layouts[width] = await withBuiltPage(
+          repo,
+          (browserPage) => measureLayout(browserPage, width),
+          width,
+        );
+      } catch (error) {
+        console.error(`${page} at ${width}px: ${String(error).slice(0, 300)}`);
+      }
+    }
+  }
+  writeFileSync(`${outPrefix}.layouts.json`, JSON.stringify(result));
+  console.log(JSON.stringify({ name: page, build: result.build, widths }));
+  return result;
 }

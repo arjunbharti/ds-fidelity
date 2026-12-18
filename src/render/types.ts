@@ -119,3 +119,25 @@ export function readRender(file: string): RenderResult {
     ...(o.layout === undefined ? {} : { layout: asLayout(o.layout, `${file}: layout`) }),
   };
 }
+
+/** <out-prefix>.layouts.json: one page built once and measured at several viewport widths. */
+export interface WidthLayouts {
+  build: boolean;
+  /** keyed by width in px; a width is missing if its measurement failed */
+  layouts: Record<string, Layout>;
+}
+
+export function readWidthLayouts(file: string): WidthLayouts {
+  const o = asObject(readJson(file), file);
+  if (typeof o.build !== "boolean") throw new ShapeError(`${file}: build must be true or false`);
+  const layouts = asObject(o.layouts, `${file}: layouts`);
+  return {
+    build: o.build,
+    layouts: Object.fromEntries(
+      Object.entries(layouts).map(([width, layout]) => [
+        width,
+        asLayout(layout, `${file}: layouts.${width}`),
+      ]),
+    ),
+  };
+}

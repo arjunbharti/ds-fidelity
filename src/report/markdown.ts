@@ -2,6 +2,7 @@ import type { StudyConfig } from "../study/config.js";
 import type { ComparisonResult } from "./comparisons.js";
 import type { ScoredRun } from "./load.js";
 import type { PageAnalysis, Tally } from "./pages.js";
+import { STUDY_WIDTH, type WidthsAnalysis } from "./widths.js";
 import { formatFixed, formatFloat } from "./python-format.js";
 import { formatStat, medianStat, summarizeCell, type Cell } from "./summary.js";
 
@@ -158,6 +159,39 @@ export function pagesMarkdown(config: StudyConfig, analysis: PageAnalysis): stri
       row([page, ...bySetup.map(({ passes, n }) => (n ? `${passes}/${n}` : "–"))]),
     ),
   ];
+  return `${out.join("\n")}\n`;
+}
+
+/** The section after the page-level one, when results/widths.json exists. */
+export function widthsMarkdown(config: StudyConfig, analysis: WidthsAnalysis): string {
+  const groups = [...config.models.map((m) => m.id), "pooled"];
+  const { check } = analysis;
+  const unmeasured = check.unmeasured
+    ? ` ${check.unmeasured} ${check.unmeasured === 1 ? "run" : "runs"} could not be measured at some width and count as failing there.`
+    : "";
+  const out = [
+    "## Other viewport widths",
+    "",
+    `The agent saw the design and its own page at ${STUDY_WIDTH}px only. \`ds-fidelity widths\` builds every page again and measures it at other widths, ` +
+      "against the human-written page measured at the same width; builds, hygiene and axe stay as scored. " +
+      `Measured again at ${STUDY_WIDTH}px, ${check.matches} of ${check.compared} runs got exactly their stored fidelity.${unmeasured}`,
+    "",
+    row(["Width", "Comparison", ...groups]),
+    divider(groups.length + 2),
+  ];
+  for (const { width, comparisons } of analysis.byWidth) {
+    for (const c of comparisons) {
+      out.push(
+        row([
+          `${width}px`,
+          `${c.setup} vs ${c.baseline}`,
+          ...c.groups.map(
+            (g) => `${g.passes}/${g.n} vs ${g.baselinePasses}/${g.baselineN}, p = ${formatP(g.p)}`,
+          ),
+        ]),
+      );
+    }
+  }
   return `${out.join("\n")}\n`;
 }
 
