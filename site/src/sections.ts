@@ -197,8 +197,8 @@ function why() {
         <p>Runs that missed the design fell from ${look("rules")} to ${look("render")}. Median fidelity rose from ${fidelityChange("sonnet")} for ${SON} and ${fidelityChange("opus")} for ${OPU}. It costs more: ${esc(sc.seconds)} per run, and a median of ${costChange("sonnet")} for ${SON} and ${costChange("opus")} for ${OPU}. The agent looked a median of ${sc.medianRenders} times.</p>
       </div>
       <div class="para">
-        <h3>Storybook MCP changed nothing here.</h3>
-        <p>Passes went from ${facts.pooled.rules.pass} to ${facts.pooled.sbmcp.pass} of ${facts.pooled.sbmcp.n} (p = ${pv(sb.sonnet)} for ${SON}, ${pv(sb.opus)} for ${OPU}). The agents did use it: a median of ${calls("sonnet")} calls per run for ${SON} and ${calls("opus")} for ${OPU}. Two things to know: the design system’s stories do not document every component, and Storybook had to be upgraded in a separate copy to run the MCP add-on.</p>
+        <h3>Storybook MCP showed no gain here.</h3>
+        <p>Passes went from ${facts.pooled.rules.pass} to ${facts.pooled.sbmcp.pass} of ${facts.pooled.sbmcp.n} (p = ${pv(sb.sonnet)} for ${SON}, ${pv(sb.opus)} for ${OPU}). The agents did use it: a median of ${calls("sonnet")} calls per run for ${SON} and ${calls("opus")} for ${OPU}. With 60 runs a side only a large difference would show, so this means no large effect, not no effect. Two things to know: Storybook had to be upgraded in a separate copy to run the MCP add-on, and its one visual tool returns links to stories, which a headless agent cannot open.</p>
       </div>
     </div>
 
@@ -297,7 +297,7 @@ function method() {
         <ul class="designs">${designItems}</ul>
 
         <h3>The pass rule.</h3>
-        <p>A run passes only if all ${ruleCount} are true. The rule was fixed before the results came in.</p>
+        <p>A run passes only if all ${ruleCount} are true. The four parts and the 0.90 threshold were set before the results came in; which local helpers count as clean code changed afterwards (see the limits below).</p>
         <ul class="rule">${ruleItems}</ul>
 
         <h3>The ${setupCount} setups.</h3>

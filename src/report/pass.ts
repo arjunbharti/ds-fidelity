@@ -8,9 +8,11 @@ export const fidelityScore = (score: ScoreRecord) =>
   (score.fileExists && score.fidelity?.score) || 0;
 
 /**
- * The pass rule, fixed before the matrix finished: the page builds, the code is hygiene-clean,
- * fidelity reaches the threshold, and axe finds no more violations than on the human-written page.
- * `fidelity` replaces the run's own, e.g. one measured at another viewport width.
+ * The pass rule: the page builds, the code is hygiene-clean, fidelity reaches the threshold, and
+ * axe finds no more violations than on the human-written page. Its four parts and the threshold
+ * were set before the matrix finished; which local helpers count as clean changed afterwards
+ * (see docs/phase2-results.md). `fidelity` replaces the run's own, e.g. one measured at another
+ * viewport width.
  */
 export function passes(
   score: ScoreRecord,

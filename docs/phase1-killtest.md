@@ -28,7 +28,7 @@ The only open one-off benchmark reports that a rules file lifts component reuse 
 - Isolation:
   - user settings, plugins and MCP servers are off
   - edits are allowed only inside the workspace
-  - the only Bash commands allowed are `npx tsc` and `ls`
+  - Bash is limited to `npx tsc` and `ls` by the allow-list (Claude Code still lets read-only commands such as grep and cat through; see the corrections in the Phase 2 write-up)
 - The agent can't run a browser, so it never sees its own render.
 
 **Two setups**

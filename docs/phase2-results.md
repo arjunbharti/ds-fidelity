@@ -2,9 +2,11 @@
 
 Date: 27 Nov 2026. Everything ran locally on one machine.
 
+Updated 11 Dec 2026 (v1.1): three statements corrected, and two analyses added (pages as the unit, and other viewport widths). See [Corrections](#corrections-v11-11-dec-2026).
+
 ## Headline
 
-Across 240 runs on Figma's open-source Simple Design System (6 pages × 4 setups × 2 models × 5 runs), the one thing that clearly helped was giving the agent a way to **screenshot its own page and compare it with the design**.
+Across 240 runs on Figma's open-source Simple Design System (6 pages × 4 setups × 2 models × 5 runs), the one thing that clearly helped was giving the agent a way to **screenshot its own page and compare it with the design**. What it fixed was gross layout, and the gain held at widths the agent never saw. It is shown on these six pages; whether it holds on others needs more pages (see [Pages as the unit](#pages-as-the-unit)).
 
 | Setup                             | Sonnet pass | Opus pass | Pooled    |
 | --------------------------------- | ----------- | --------- | --------- |
@@ -21,7 +23,7 @@ Statistical significance (Fisher's exact test, two-sided):
 | Rules vs bare          | 0.77      | 0.43      |            |
 | Storybook MCP vs rules | 0.55      | 1.0       |            |
 
-**What "pass" means.** The definition was fixed before the matrix finished. A run passes only if all four of these hold:
+**What "pass" means.** The four parts and the 0.90 threshold were set before the matrix finished. Which local helper components count as clean code was changed afterwards (see [Caveats](#caveats)). A run passes only if all four of these hold:
 
 - **Builds:** `vite build` passes, there are no new type errors, and no runtime errors.
 - **Hygiene-clean:** the run has
@@ -41,18 +43,21 @@ Statistical significance (Fisher's exact test, two-sided):
 
 ## Findings
 
-1. **The self-check helped on both models and almost every page.**
+1. **The self-check helped on both models and on four of the six pages.**
    - **Results:** median fidelity went from 0.85 to 0.98 on Sonnet and from 0.93 to 0.995 on Opus, and the median pixel diff fell to 0%.
    - **Usage:** every self-check run used the tool at least once; the median was 2 renders.
    - **Cost:** 30–40% more ($0.23 vs $0.17 for Sonnet, $0.47 vs $0.36 for Opus at API prices) and about twice the time (61–64 s vs 28–43 s).
+   - **Where the gain comes from:** horizontal layout. Leave the horizontal-alignment check out of fidelity and self-check vs rules becomes 44 vs 35 passes (p = 0.12); leave out any other check and it stays significant. In at least 22 of the 30 rules runs that missed the 0.90 bar, some text sat 100px or more out of place horizontally. Only 1 self-check run missed the bar.
+   - **Code quality:** hygiene-clean runs fell from 55/60 with rules to 47/60 with the self-check (Sonnet 29 → 22, Opus 26 → 25). 13 of the 14 self-check runs that failed failed on hygiene, not on looks.
+   - **Other widths and other pages:** the gain held at 1024px, a width the agent never saw ([Other viewport widths](#other-viewport-widths)). Page by page it beat rules on 4 of 6 pages, tied on 1 and lost on 1 ([Pages as the unit](#pages-as-the-unit)).
    - **Comparison with Braintrust:** Braintrust found "self-checks do not help" in its Paper vs Figma MCP comparison. This setup differs (screenshot plus notes as input, a headless render tool, a different scorer), so the two results don't contradict each other directly. They do disagree.
 2. **A rules file cleans the code but doesn't make the design match.**
    - SDS's own `AGENTS.md` took Sonnet's hygiene from 15/30 to 29/30 (p = 0.00006).
    - Pass rates barely moved: 7 → 9 for Sonnet and 11 → 15 for Opus, neither significant. The failures moved from hygiene to layout.
    - On PricingGrid, Sonnet with rules squeezed the cards to the left in most runs (1/5 pass vs 4/5 without rules).
-3. **Storybook MCP added nothing on SDS.**
-   - Agents called it (median 4–5 successful MCP calls per run), but pass rates were no better than rules alone.
-   - Caveat: SDS's stories don't document every component (there is no Tag entry, for example), and Storybook had to be upgraded from 8.6 to 10.6 in a separate copy to run the addon.
+3. **Storybook MCP showed no gain on SDS.**
+   - Agents called it (median 4–5 successful MCP calls per run), but pass rates were no better than rules alone: 20/60 vs 24/60. With 60 runs a side only a large difference would show, so read this as no large effect, not as no effect.
+   - Caveats: Storybook had to be upgraded from 8.6 to 10.6 in a separate copy to run the addon. Its one visual tool, `stories-preview`, returns links to existing stories, which a headless agent cannot open (8 calls in 60 runs), so this setup never saw its own page.
 4. **Agents trade design-system compliance for fidelity.**
    - The FAQs page needs the accordion in a centred column. 28 of 40 runs matched that layout, but 26 of them did it with custom CSS or inline styles, such as `max-width: 800px` or `calc(var(--sds-size-space-4000) * 5)`, instead of SDS's layout props.
    - Only 2 of 40 did it the design system's way (`FlexItem size="major"` in `Flex type="third"`).
@@ -75,6 +80,49 @@ Each cell is passes / 5 · median fidelity.
 
 The full tables are in `results/summary.md`, and per-run data is in `results/*.score.json` (both in the v1.0 release archive).
 
+## Pages as the unit
+
+Runs of the same page tend to agree: in 28 of 48 page × model × setup groups, every run passed or every run failed. Fisher's test treats every run as independent, so its p-values describe these six pages. Counting pages instead asks how consistently an effect held from page to page (two-sided sign test, ties left out). With six pages the smallest possible p is 0.031, so this is a check on consistency, not a test that could confirm the effect.
+
+| Comparison             | Page × model cells better / worse / tied | p     | Pages better / worse / tied (models pooled) | p    |
+| ---------------------- | ---------------------------------------- | ----- | ------------------------------------------- | ---- |
+| Self-check vs rules    | 7 / 1 / 4                                | 0.070 | 4 / 1 / 1                                   | 0.38 |
+| Rules vs bare          | 5 / 4 / 3                                | 1.0   | 4 / 2 / 0                                   | 0.69 |
+| Storybook MCP vs rules | 1 / 3 / 8                                | 0.63  | 0 / 3 / 3                                   | 0.25 |
+
+Passes per page, models pooled (out of 10):
+
+| Page           | bare | rules | self-check | SB-MCP |
+| -------------- | ---- | ----- | ---------- | ------ |
+| FAQs           | 0    | 1     | 0          | 1      |
+| ProductDetails | 3    | 5     | 10         | 4      |
+| PricingGrid    | 6    | 2     | 10         | 2      |
+| WelcomeHero    | 6    | 10    | 10         | 10     |
+| PanelSections  | 2    | 1     | 7          | 0      |
+| ProductGrid    | 1    | 5     | 9          | 3      |
+
+- The self-check beat rules on the four pages where layout varied: 36 of 40 passes against 13 of 40.
+- It lost FAQs by one run (0 vs 1 of 10). Almost nothing passes FAQs, because the centred column needs SDS's layout props (finding 4).
+- It tied on WelcomeHero, which every run with the rules file passed.
+- So the pooled result rests on four pages. More pages would show whether it holds beyond them.
+
+`ds-fidelity report` prints these tables from the score files.
+
+## Other viewport widths
+
+The agent saw the design and its own page at 1280px only. The `widths` command builds every page again and measures it at 1024px and 1440px, against the human-written page measured at the same width. Builds, hygiene and axe stay as scored at 1280px. As a check, it measures at 1280px too: all 240 runs got exactly their stored fidelity back.
+
+| Width  | Self-check vs rules, Sonnet | Opus                      | Pooled                     |
+| ------ | --------------------------- | ------------------------- | -------------------------- |
+| 1280px | 21/30 vs 9/30, p = 0.004    | 25/30 vs 15/30, p = 0.013 | 46/60 vs 24/60, p = 0.0001 |
+| 1024px | 20/30 vs 10/30, p = 0.019   | 25/30 vs 15/30, p = 0.013 | 45/60 vs 25/60, p = 0.0004 |
+| 1440px | 21/30 vs 9/30, p = 0.004    | 25/30 vs 15/30, p = 0.013 | 46/60 vs 24/60, p = 0.0001 |
+
+- **1024px is the real test.** Fidelity changed in 42 of 240 runs there (14 of them self-check), and the gain held.
+- **1440px tests little.** The pages hardly change above 1280px: fidelity moved in only 8 runs.
+- **The other comparisons stay null** at both widths (rules vs bare, Storybook MCP vs rules; see `results/summary.md`).
+- So the self-check is not just fitting the page to the one width it saw. Whether it is fitting to the scorer's renderer is still open (see [Caveats](#caveats)).
+
 ## Setup
 
 **Design system and input**
@@ -87,7 +135,7 @@ The full tables are in `results/summary.md`, and per-run data is in `results/*.s
 
 - Claude Code 2.1.332 headless (`claude -p`), Sonnet and Opus, one isolated workspace per run (APFS clones).
 - User settings, plugins and MCP servers off, except the Storybook MCP in its own setup.
-- Edits only inside the workspace. The only Bash allowed is `npx tsc` and `ls`, plus `npm run preview:design` in the self-check setup.
+- Edits only inside the workspace. Claude Code's allow-list limited Bash to `npx tsc` and `ls`, plus `npm run preview:design` in the self-check setup. Claude Code still lets read-only commands through without asking, so agents also read files with grep, cat, head and `sed -n` (about 1,500 calls in the 222 runs with event logs), and it refused 128 other commands. Only three calls ran another program, all in self-check runs (cropping screenshots with `sips`, and one Python call). No run in another setup rendered its page.
 
 **Setups**
 
@@ -111,17 +159,17 @@ The full tables are in `results/summary.md`, and per-run data is in `results/*.s
 ## Caveats
 
 - **One design system, one agent.** It's SDS only (a small, well-documented system) and Claude Code only, with no Cursor or Codex. Results may not transfer to bigger or messier design systems.
-- **Self-check advantage partly built in.** The self-check tool uses the same renderer as the scorer (1280px, external images blocked). Some of its gain may be "seeing what the grader sees", so the gain in a real project may be smaller.
+- **Self-check advantage partly built in.** The design the agent gets is the scorer's own render of the human-written page (1280px, external images and fonts blocked), and the self-check renders the same way. So 42 of 60 self-check runs matched the design pixel for pixel, against 7 of 60 with rules. The gain held at 1024px, so it is not just fitting the one width it saw. Two things are still untested: a design image from a different renderer, and a setup that gets the self-check's "Iterate until it matches the design" sentence without the tool. Some of the gain may be "seeing what the grader sees", so the gain in a real project may be smaller.
 - **These rules are my own calls.**
   - Hygiene: an inline style built only from tokens still fails, and a local helper that only composes SDS components passes.
   - Pass threshold: fixed at 0.90 before the results came in.
-  - Sensitivity: changing the helper rule after Phase 2 changed hygiene in 17 runs, and pass rates moved by at most +4 per cell (Opus self-check went from 21 to 25). Under the stricter rule:
+  - Sensitivity: changing the helper rule after Phase 2 changed hygiene in 17 runs. It added 5 self-check passes, 2 bare passes and none for rules or Storybook MCP; no cell moved by more than +4 (Opus self-check went from 21 to 25). Under the stricter rule:
     - Sonnet's self-check gain still holds: 20/30 vs 9/30, p = 0.009.
     - The pooled gain still holds: 41/60 vs 24/60, p = 0.003.
     - Opus alone does not: 21/30 vs 15/30, p = 0.19.
     - So the Opus-only result depends on this scoring choice.
 - **Fidelity checks look, not behaviour.** It ignores interactions (toggles, sorting) and mobile layouts.
-- **Small sample.** There are 5 runs per page × setup × model, so per-page cells are noisy; read the pooled rows.
+- **Small sample, six pages.** There are 5 runs per page × setup × model, and runs of one page mostly agree, so the pooled tests describe these six pages rather than pages in general. See [Pages as the unit](#pages-as-the-unit).
 
 ## Reproduce
 
@@ -132,5 +180,21 @@ npx ds-fidelity setup                      # one workspace per page × setup × 
 (cd work/sds-storybook10 && npm run storybook) &   # the MCP server the sbmcp setup uses, on :6006
 npx ds-fidelity run --concurrency 6
 npx ds-fidelity score --concurrency 4
+npx ds-fidelity widths --concurrency 4   # fidelity again at 1024px and 1440px
 npx ds-fidelity report
 ```
+
+## Corrections (v1.1, 11 Dec 2026)
+
+v1.0 got three things wrong. None of them changes a pass count or a p-value in the tables above.
+
+1. **"The definition was fixed before the matrix finished."** The four parts of the pass rule and the 0.90 threshold were. Which local helper components count as clean code was relaxed after the results were in. The caveats already gave the change and its effect, but the definition said otherwise. The change added 5 self-check passes and none for rules; under the original rule the pooled self-check gain still holds (41/60 vs 24/60, p = 0.003).
+2. **"The only Bash allowed is `npx tsc` and `ls`."** That was the allow-list, but Claude Code also lets read-only commands through without asking. Agents read files with grep, cat, head and `sed -n` about 1,500 times in the 222 runs with event logs, and Claude Code refused 128 other commands. Only three calls ran another program, all in self-check runs. No run in another setup rendered its page, so the comparisons are not affected.
+3. **"There is no Tag entry" in SDS's Storybook docs.** There is. The docs list included Tag in 59 of 60 Storybook MCP runs, and 11 runs opened it.
+
+v1.1 also adds:
+
+- [Pages as the unit](#pages-as-the-unit): the planned comparisons counted by page.
+- [Other viewport widths](#other-viewport-widths): fidelity measured again at 1024px and 1440px with the new `widths` command.
+- Where the self-check's gain comes from, and what it costs in code quality (finding 1).
+- A headline that says the gain is shown on these six pages.
