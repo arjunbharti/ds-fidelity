@@ -1,6 +1,7 @@
 import type { StudyConfig } from "../study/config.js";
 import type { ComparisonResult } from "./comparisons.js";
 import type { ScoredRun } from "./load.js";
+import type { PageAnalysis, Tally } from "./pages.js";
 import { formatFixed, formatFloat } from "./python-format.js";
 import { formatStat, medianStat, summarizeCell, type Cell } from "./summary.js";
 
@@ -45,7 +46,7 @@ function pooledRow(model: string, setup: StudyConfig["setups"][number], c: Cell)
 }
 
 /** p to two significant figures, without scientific notation. */
-const formatP = (p: number) => p.toPrecision(2);
+export const formatP = (p: number) => p.toPrecision(2);
 
 function comparisonTable(config: StudyConfig, comparisons: ComparisonResult[]) {
   const groups = [...config.models.map((m) => m.id), "pooled"];
@@ -121,6 +122,42 @@ export function summaryMarkdown(
     "",
     ...comparisonTable(config, comparisons),
   );
+  return `${out.join("\n")}\n`;
+}
+
+const tallyCells = (t: Tally) => [`${t.better} / ${t.worse} / ${t.tied}`, formatP(t.p)];
+
+/** The section after the comparisons: the same comparisons with pages as the unit. */
+export function pagesMarkdown(config: StudyConfig, analysis: PageAnalysis): string {
+  const setups = config.setups.map((s) => s.id);
+  const out = [
+    "## Pages as the unit",
+    "",
+    `Runs of the same page tend to agree: in ${analysis.unanimous} of ${analysis.groups} page × model × setup groups, every run passed or every run failed. ` +
+      "Fisher's test above treats every run as independent, so it describes these pages. " +
+      "Counting pages instead asks how consistently each effect held from page to page " +
+      `(two-sided sign test, ties left out). With ${analysis.pageCount} pages the smallest possible p is ${formatP(analysis.smallestPageP)}.`,
+    "",
+    row([
+      "Comparison",
+      "Page × model cells better / worse / tied",
+      "p",
+      "Pages better / worse / tied (models pooled)",
+      "p",
+    ]),
+    divider(5),
+    ...analysis.comparisons.map((c) =>
+      row([`${c.setup} vs ${c.baseline}`, ...tallyCells(c.cells), ...tallyCells(c.pages)]),
+    ),
+    "",
+    "Passes per page, models pooled:",
+    "",
+    row(["Page", ...setups]),
+    divider(setups.length + 1),
+    ...analysis.passes.map(({ page, bySetup }) =>
+      row([page, ...bySetup.map(({ passes, n }) => (n ? `${passes}/${n}` : "–"))]),
+    ),
+  ];
   return `${out.join("\n")}\n`;
 }
 

@@ -3,14 +3,16 @@ import path from "node:path";
 import { parseCommandArgs, type Command } from "../command.js";
 import { compareSetups } from "../report/comparisons.js";
 import { loadScoredRuns } from "../report/load.js";
-import { pooledCells, summaryMarkdown } from "../report/markdown.js";
+import { pagesMarkdown, pooledCells, summaryMarkdown } from "../report/markdown.js";
+import { comparePages } from "../report/pages.js";
 import { cellJson } from "../report/summary.js";
 import { displayPath } from "../study/paths.js";
 import { CONFIG_OPTION, loadStudy } from "./shared.js";
 
 export const reportCommand: Command = {
   name: "report",
-  summary: "Tabulate the scored runs: pass rates, medians and Fisher's exact tests",
+  summary:
+    "Tabulate the scored runs: pass rates, medians, Fisher's exact tests and page-level sign tests",
   usage: "report [--config <file>]",
   async run(args) {
     const { values } = parseCommandArgs(args, CONFIG_OPTION);
@@ -21,7 +23,11 @@ export const reportCommand: Command = {
       return 1;
     }
     const cells = pooledCells(config, runs);
-    const markdown = summaryMarkdown(config, runs, cells, compareSetups(config, runs));
+    const sections = [
+      summaryMarkdown(config, runs, cells, compareSetups(config, runs)),
+      pagesMarkdown(config, comparePages(config, runs)),
+    ];
+    const markdown = sections.join("\n");
     const json = Object.fromEntries([...cells].map(([key, cell]) => [key, cellJson(cell)]));
     writeFileSync(path.join(paths.results, "summary.md"), markdown);
     writeFileSync(path.join(paths.results, "summary.json"), JSON.stringify(json, null, 1));
