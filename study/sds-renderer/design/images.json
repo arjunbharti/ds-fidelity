@@ -1,0 +1,56 @@
+[
+ {
+  "page": "FAQs",
+  "browser": "webkit 27.2",
+  "fonts": [
+   "Inter"
+  ],
+  "mismatchPct": 3.34,
+  "fidelity": 1
+ },
+ {
+  "page": "ProductDetails",
+  "browser": "webkit 27.2",
+  "fonts": [
+   "Inter"
+  ],
+  "mismatchPct": 1.76,
+  "fidelity": 1
+ },
+ {
+  "page": "PricingGrid",
+  "browser": "webkit 27.2",
+  "fonts": [
+   "Inter"
+  ],
+  "mismatchPct": 4.64,
+  "fidelity": 1
+ },
+ {
+  "page": "WelcomeHero",
+  "browser": "webkit 27.2",
+  "fonts": [
+   "Inter"
+  ],
+  "mismatchPct": 1.11,
+  "fidelity": 0.933
+ },
+ {
+  "page": "PanelSections",
+  "browser": "webkit 27.2",
+  "fonts": [
+   "Inter"
+  ],
+  "mismatchPct": 1.08,
+  "fidelity": 1
+ },
+ {
+  "page": "ProductGrid",
+  "browser": "webkit 27.2",
+  "fonts": [
+   "Inter"
+  ],
+  "mismatchPct": 4.14,
+  "fidelity": 0.912
+ }
+]

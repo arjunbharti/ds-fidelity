@@ -1,0 +1,74 @@
+{
+  "question": "Does the self-check still help when the design image does not come from the scorer's own renderer?",
+  "output": "renderer",
+  "designSystem": {
+    "name": "Simple Design System (SDS)",
+    "by": "Figma",
+    "license": "MIT",
+    "url": "https://github.com/figma/sds",
+    "repository": "https://github.com/figma/sds.git",
+    "commit": "05525f75192a3aa5d5690c5e41277ebd19d2efe1"
+  },
+  "agent": "Claude Code 2.1.356, headless",
+  "pages": ["FAQs", "ProductDetails", "PricingGrid", "WelcomeHero", "PanelSections", "ProductGrid"],
+  "models": [
+    {
+      "id": "sonnet",
+      "label": "Claude Sonnet"
+    },
+    {
+      "id": "opus",
+      "label": "Claude Opus"
+    }
+  ],
+  "reps": 3,
+  "passThreshold": 0.9,
+  "prompt": "Implement this design in this codebase. Create src/examples/{page}.tsx exporting a named React component {page} that recreates the UI section shown in task/{page}.png (a 1280px-wide desktop render of the design). App.tsx already imports and renders it. {brief} When you are done, make sure 'npx tsc --noEmit -p .' reports no errors in your file (errors in other files already existed and can be ignored).",
+  "allowedTools": ["Bash(npx tsc:*)", "Bash(ls:*)"],
+  "design": {
+    "folder": "design",
+    "browser": "webkit",
+    "fonts": "https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Noto+Serif:ital,wght@0,100..900;1,100..900&family=Roboto+Mono:ital,wght@0,100..700;1,100..700&display=swap"
+  },
+  "setups": [
+    {
+      "id": "rules",
+      "label": "Rules file",
+      "description": "SDS's own 10 AGENTS.md rules files, loaded through CLAUDE.md.",
+      "rulesFiles": true
+    },
+    {
+      "id": "render",
+      "label": "Self-check",
+      "description": "Rules, plus one command that renders the agent's component headlessly at 1280px and saves a screenshot it can open and compare with the design. The tool returns a picture, never a score.",
+      "rulesFiles": true,
+      "selfCheck": true,
+      "prompt": "You can run 'npm run preview:design' to render your component in a headless browser at 1280px wide; it writes task/preview.png, which you can open and compare with task/{page}.png. Iterate until it matches the design.",
+      "allowedTools": ["Bash(npm run preview:design)"]
+    },
+    {
+      "id": "placebo",
+      "label": "Asked to check",
+      "description": "Rules, plus the self-check's instruction to compare with the design and iterate, but no tool to render the page.",
+      "rulesFiles": true,
+      "prompt": "Compare your component with task/{page}.png and iterate until it matches the design."
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "selfCheckVsRules",
+      "setup": "render",
+      "baseline": "rules"
+    },
+    {
+      "id": "selfCheckVsPlacebo",
+      "setup": "render",
+      "baseline": "placebo"
+    },
+    {
+      "id": "placeboVsRules",
+      "setup": "placebo",
+      "baseline": "rules"
+    }
+  ]
+}

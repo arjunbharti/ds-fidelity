@@ -23,6 +23,8 @@ The full write-up, with per-page tables and the caveats, is in [docs/phase2-resu
 
 **v1.1 (11 Dec 2026)** corrects three statements in v1.0 and adds the page-level analysis and the scores at other widths. What changed and why is in [Corrections](docs/phase2-results.md#corrections-v11-11-dec-2026).
 
+**Next:** a 108-run test of whether the self-check still helps when the design image comes from a different browser, with a setup that gets its "iterate" instruction but no tool. The plan, including how each result will be read, was fixed before any run: [docs/renderer-test-plan.md](docs/renderer-test-plan.md).
+
 ## What a pass means
 
 The four parts and the 0.90 threshold were set before the matrix finished. Which local helper components count as clean code was changed after it (see Limitations). A run passes only if all four hold:
@@ -42,7 +44,7 @@ npx ds-fidelity data ds-fidelity-sds-240-runs.tar.gz   # unpacks into results/
 npx ds-fidelity report                                 # results/summary.md and summary.json
 ```
 
-`report` rebuilds the tables, medians, Fisher's exact tests and page-level sign tests from the score files. To run the scorer itself again (type check, Vite build, render, hygiene, fidelity, axe):
+`report` rebuilds the tables, medians, Fisher's exact tests (with a 95% interval for each pooled difference) and page-level sign tests from the score files. To run the scorer itself again (type check, Vite build, render, hygiene, fidelity, axe):
 
 ```sh
 npx playwright install chromium
@@ -77,26 +79,27 @@ The study is defined in [study/sds/config.json](study/sds/config.json): the page
 ## Limitations
 
 - One design system (small and well documented) and one agent (Claude Code). Results may not transfer to bigger or messier systems.
-- The design the agent gets is the scorer's own render of the human-written page, and the self-check renders with the same browser and settings. So 42 of 60 self-check runs matched the design pixel for pixel, against 7 of 60 with the rules file. The gain held at widths the agent never saw, but two things are still untested: a design image from a different renderer, and a setup that gets the self-check's "iterate until it matches the design" instruction without the tool.
+- The design the agent gets is the scorer's own render of the human-written page, and the self-check renders with the same browser and settings. So 42 of 60 self-check runs matched the design pixel for pixel, against 7 of 60 with the rules file. The gain held at widths the agent never saw, but two things are still untested: a design image from a different renderer, and a setup that gets the self-check's "iterate until it matches the design" instruction without the tool. A test of both is [planned](docs/renderer-test-plan.md).
 - The hygiene rules and the 0.90 threshold are judgement calls. The threshold was fixed before the results came in. The rule for local helper components was relaxed after them, which added 5 self-check passes and none for the rules file. Under the original rule the pooled gain still holds (41/60 vs 24/60, p = 0.003), and so does Sonnet's (p = 0.009); Opus's alone does not (p = 0.19).
 - Fidelity checks how it looks on desktop widths (1280px, plus 1024px and 1440px with the `widths` command), not behaviour (toggles, sorting) or mobile layouts.
 - Six pages, and runs of one page mostly agree: in 28 of 48 page × model × setup groups, every run passed or every run failed. The pooled tests describe these six pages. Page by page, the self-check beat the rules file on 4, tied on 1 and lost on 1 (sign test p = 0.38; with six pages it can't go below 0.031). FAQs (2 of 40 passes) and WelcomeHero (every run with the rules file passed) separate the setups least.
 
 ## Repository layout
 
-| Path             | What                                                                                                                                         |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `study/sds/`     | The study: config, design notes, a reference screenshot and render per page, the Storybook 10 patch, and the code each agent wrote (`runs/`) |
-| `src/render/`    | Builds one page with Vite, screenshots it at 1280px, records visible text, typography and variants, runs axe                                 |
-| `src/score/`     | Hygiene from the TypeScript AST, fidelity against the reference render, pixel diff, `tsc`                                                    |
-| `src/agent/`     | The prompt, the Claude Code arguments and the event-stream summary                                                                           |
-| `src/workspace/` | One isolated workspace per run                                                                                                               |
-| `src/report/`    | Pass rule, tables, medians; `src/stats/` has Fisher's exact test                                                                             |
-| `src/data/`      | The release archive: packing (with a privacy check) and unpacking                                                                            |
-| `src/site-data/` | The data behind the results site                                                                                                             |
-| `site/`          | The results site (Vite and plain TypeScript) and its Playwright QA                                                                           |
-| `test/`          | Vitest; runs without SDS or a browser                                                                                                        |
-| `docs/`          | The write-ups                                                                                                                                |
+| Path                  | What                                                                                                                                         |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `study/sds/`          | The study: config, design notes, a reference screenshot and render per page, the Storybook 10 patch, and the code each agent wrote (`runs/`) |
+| `study/sds-renderer/` | The planned follow-up: the same pages and reference renders, and design images rendered in WebKit with SDS's web fonts (`design/`)           |
+| `src/render/`         | Builds one page with Vite, screenshots it at 1280px, records visible text, typography and variants, runs axe                                 |
+| `src/score/`          | Hygiene from the TypeScript AST, fidelity against the reference render, pixel diff, `tsc`                                                    |
+| `src/agent/`          | The prompt, the Claude Code arguments and the event-stream summary                                                                           |
+| `src/workspace/`      | One isolated workspace per run                                                                                                               |
+| `src/report/`         | Pass rule, tables, medians; `src/stats/` has Fisher's exact test, the sign test and Newcombe's interval for a difference in rates            |
+| `src/data/`           | The release archive: packing (with a privacy check) and unpacking                                                                            |
+| `src/site-data/`      | The data behind the results site                                                                                                             |
+| `site/`               | The results site (Vite and plain TypeScript) and its Playwright QA                                                                           |
+| `test/`               | Vitest; runs without SDS or a browser                                                                                                        |
+| `docs/`               | The write-ups                                                                                                                                |
 
 `work/`, `results/` and `release/` are generated and not committed.
 
