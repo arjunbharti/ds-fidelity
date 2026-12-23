@@ -1,0 +1,4 @@
+.faqs-accordion {
+  /* 800px content column (5 × 10rem) */
+  max-width: calc(var(--sds-size-space-4000) * 5);
+}

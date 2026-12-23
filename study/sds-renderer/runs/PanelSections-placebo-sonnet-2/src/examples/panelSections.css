@@ -1,0 +1,33 @@
+.panel-section {
+  padding-left: 2.5rem;
+  padding-right: 2.5rem;
+}
+.panel-columns > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.panel-columns img.image,
+.panel-columns .image-placeholder {
+  aspect-ratio: 9 / 5;
+  height: auto;
+  width: 100%;
+}
+.panel-wide img.image,
+.panel-wide .image-placeholder {
+  aspect-ratio: 5 / 2;
+  height: auto;
+  width: 100%;
+}
+.panel-hero {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  min-height: 25rem;
+}
+.panel-hero h2 {
+  font-size: 6rem;
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 0;
+  text-align: center;
+}
