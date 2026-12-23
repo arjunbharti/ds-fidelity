@@ -1,6 +1,7 @@
 import type { StudyConfig } from "../study/config.js";
 import type { ComparisonResult } from "./comparisons.js";
 import type { ScoredRun } from "./load.js";
+import { rateDifference } from "../stats/difference.js";
 import type { PageAnalysis, Tally } from "./pages.js";
 import { STUDY_WIDTH, type WidthsAnalysis } from "./widths.js";
 import { formatFixed, formatFloat } from "./python-format.js";
@@ -49,19 +50,33 @@ function pooledRow(model: string, setup: StudyConfig["setups"][number], c: Cell)
 /** p to two significant figures, without scientific notation. */
 export const formatP = (p: number) => p.toPrecision(2);
 
+/** A difference in pass rate in percentage points, signed: "+37". */
+const points = (x: number) => `${x >= 0 ? "+" : ""}${Math.round(100 * x)}`;
+
+/** The pooled difference in pass rate with its 95% interval: "+37 (+19 to +51)". */
+function pooledDifference(c: ComparisonResult) {
+  const g = c.groups.find((group) => group.group === "pooled")!;
+  const { difference, low, high } = rateDifference(g.passes, g.n, g.baselinePasses, g.baselineN);
+  return `${points(difference)} (${points(low)} to ${points(high)})`;
+}
+
 function comparisonTable(config: StudyConfig, comparisons: ComparisonResult[]) {
   const groups = [...config.models.map((m) => m.id), "pooled"];
   return [
     "## Comparisons (Fisher's exact test, two-sided)",
     "",
-    row(["Comparison", ...groups]),
-    divider(groups.length + 1),
+    "The last column is the pooled difference in pass rate, in percentage points, with a 95% " +
+      "confidence interval (Newcombe's hybrid score method).",
+    "",
+    row(["Comparison", ...groups, "pooled difference (95% CI)"]),
+    divider(groups.length + 2),
     ...comparisons.map((c) =>
       row([
         `${c.setup} vs ${c.baseline}`,
         ...c.groups.map(
           (g) => `${g.passes}/${g.n} vs ${g.baselinePasses}/${g.baselineN}, p = ${formatP(g.p)}`,
         ),
+        pooledDifference(c),
       ]),
     ),
   ];

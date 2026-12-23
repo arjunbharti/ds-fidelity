@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { formatFixed, formatFloat, roundHalfEven } from "../src/report/python-format.js";
 import { formatStat, medianStat } from "../src/report/summary.js";
+import { rateDifference } from "../src/stats/difference.js";
 import { fisherExact } from "../src/stats/fisher.js";
 import { median, medianOf } from "../src/stats/median.js";
 
@@ -34,6 +35,31 @@ describe("fisherExact", () => {
   it("is symmetric and 1 for identical proportions", () => {
     expect(fisherExact(9, 30, 21, 30)).toBeCloseTo(fisherExact(21, 30, 9, 30), 12);
     expect(fisherExact(10, 20, 10, 20)).toBeCloseTo(1, 12);
+  });
+});
+
+describe("rateDifference", () => {
+  it("matches Newcombe's (1998) hybrid score intervals", () => {
+    // a of n1 vs b of n2, and the interval in Newcombe's Table II, method 10
+    const published: [number, number, number, number, number, number][] = [
+      [56, 70, 48, 80, 0.0524, 0.3339],
+      [9, 10, 3, 10, 0.1705, 0.809],
+      [6, 7, 2, 7, 0.0582, 0.8062],
+      [5, 56, 0, 29, -0.0381, 0.1926],
+      [0, 10, 0, 20, -0.1611, 0.2775],
+      [10, 10, 0, 20, 0.6791, 1],
+    ];
+    for (const [a, n1, b, n2, low, high] of published) {
+      const d = rateDifference(a, n1, b, n2);
+      expect(d.difference).toBeCloseTo(a / n1 - b / n2, 12);
+      expect(d.low).toBeCloseTo(low, 4);
+      expect(d.high).toBeCloseTo(high, 4);
+    }
+  });
+
+  it("puts the study's pooled self-check gain at +37 points, +19 to +51", () => {
+    const d = rateDifference(46, 60, 24, 60);
+    expect([d.difference, d.low, d.high].map((x) => Math.round(100 * x))).toEqual([37, 19, 51]);
   });
 });
 
