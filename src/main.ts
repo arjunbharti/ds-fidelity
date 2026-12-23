@@ -1,4 +1,5 @@
 import { UsageError, type Command } from "./command.js";
+import { collectCommand } from "./commands/collect.js";
 import { dataCommand } from "./commands/data.js";
 import { designCommand } from "./commands/design.js";
 import { fetchCommand } from "./commands/fetch.js";
@@ -17,6 +18,7 @@ const COMMANDS: Command[] = [
   setupCommand,
   runCommand,
   scoreCommand,
+  collectCommand,
   widthsCommand,
   reportCommand,
   dataCommand,

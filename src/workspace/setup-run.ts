@@ -9,7 +9,9 @@ import {
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
+import { homedir } from "node:os";
 import { CLI_PATH } from "../cli-path.js";
+import type { ChangedFiles } from "../score/record.js";
 import { componentFile } from "../sds.js";
 import { findSetup, type StudyConfig } from "../study/config.js";
 import { designImage, runDir, type StudyPaths } from "../study/paths.js";
@@ -80,4 +82,45 @@ export function restoreAgentFiles(config: StudyConfig, paths: StudyPaths, key: R
     recursive: true,
     filter: (source) => !(keepPackageJson && path.basename(source) === "package.json"),
   });
+}
+
+/** The self-check script as published: the CLI by name, not by its path on this machine. */
+const PUBLISHED_PREVIEW = (page: string) => `ds-fidelity render --preview . ${page} task/preview`;
+
+/**
+ * Saves the files an agent wrote — its page, and what it added or changed as its score records —
+ * to <study>/runs/<id>/ (committed) and results/code/<id>/ (the archive), replacing what was
+ * there. The self-check script in package.json is published without its local path. Returns the
+ * files saved, relative to the workspace.
+ */
+export function saveAgentFiles(
+  config: StudyConfig,
+  paths: StudyPaths,
+  key: RunKey,
+  changed: ChangedFiles,
+): string[] {
+  const id = runId(key);
+  const workspace = runDir(paths, id);
+  const files = [componentFile(key.page), ...changed.added, ...changed.modified].filter((file) =>
+    existsSync(path.join(workspace, file)),
+  );
+  const selfCheck = findSetup(config, key.setup).selfCheck;
+  for (const dir of [paths.agentCode, paths.code]) {
+    const out = path.join(dir, id);
+    rmSync(out, { recursive: true, force: true });
+    for (const file of files) {
+      let text = readFileSync(path.join(workspace, file), "utf8");
+      if (selfCheck && file === "package.json") {
+        const pkg = JSON.parse(text) as { scripts: Record<string, string> };
+        pkg.scripts["preview:design"] = PUBLISHED_PREVIEW(key.page);
+        text = JSON.stringify(pkg, null, 2);
+      }
+      if (text.includes(homedir()) || text.includes(path.dirname(CLI_PATH))) {
+        throw new Error(`${id}: ${file} contains a path on this machine; not saved`);
+      }
+      mkdirSync(path.dirname(path.join(out, file)), { recursive: true });
+      writeFileSync(path.join(out, file), text);
+    }
+  }
+  return files;
 }

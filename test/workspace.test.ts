@@ -1,11 +1,11 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { loadConfig } from "../src/study/config.js";
 import { DEFAULT_CONFIG, runDir, studyPaths } from "../src/study/paths.js";
 import { parseRunId } from "../src/study/runs.js";
-import { createWorkspace, restoreAgentFiles } from "../src/workspace/setup-run.js";
+import { createWorkspace, restoreAgentFiles, saveAgentFiles } from "../src/workspace/setup-run.js";
 
 const config = loadConfig(studyPaths(DEFAULT_CONFIG).configFile);
 
@@ -87,5 +87,39 @@ describe("createWorkspace", () => {
     expect(read(path.join(ws, "src/examples/FAQs.tsx"))).toBe("the agent's page");
     expect(read(path.join(ws, "src/examples/faqs.css"))).toBe(".x {}");
     expect(script()).toMatch(/render --preview/);
+  });
+});
+
+describe("saveAgentFiles", () => {
+  it("saves the page and the files the agent added or changed, without the local CLI path", () => {
+    const paths = project();
+    const key = parseRunId(config, "FAQs-render-opus-1");
+    createWorkspace(config, paths, key);
+    const ws = runDir(paths, "FAQs-render-opus-1");
+    write(ws, { "src/examples/FAQs.tsx": "the agent's page", "src/examples/faqs.css": ".x {}" });
+    write(paths.code, { "FAQs-render-opus-1/stale.txt": "from an earlier save" });
+    const changed = { added: ["src/examples/faqs.css"], modified: ["package.json"], deleted: [] };
+    expect(saveAgentFiles(config, paths, key, changed)).toEqual([
+      "src/examples/FAQs.tsx",
+      "src/examples/faqs.css",
+      "package.json",
+    ]);
+    for (const dir of [paths.agentCode, paths.code]) {
+      const out = path.join(dir, "FAQs-render-opus-1");
+      expect(read(path.join(out, "src/examples/FAQs.tsx"))).toBe("the agent's page");
+      expect(JSON.parse(read(path.join(out, "package.json"))).scripts["preview:design"]).toBe(
+        "ds-fidelity render --preview . FAQs task/preview",
+      );
+      expect(existsSync(path.join(out, "stale.txt"))).toBe(false);
+    }
+  });
+
+  it("refuses to save a file that names a folder on this machine", () => {
+    const paths = project();
+    const key = parseRunId(config, "FAQs-rules-opus-1");
+    createWorkspace(config, paths, key);
+    write(runDir(paths, "FAQs-rules-opus-1"), { "src/examples/FAQs.tsx": `// ${homedir()}/x` });
+    const none = { added: [], modified: [], deleted: [] };
+    expect(() => saveAgentFiles(config, paths, key, none)).toThrow(/path on this machine/);
   });
 });
