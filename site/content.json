@@ -29,7 +29,7 @@
   ],
   "rulesHygiene": {
     "model": "sonnet",
-    "p": 0.00006
+    "p": 6e-5
   },
   "findings": {
     "faqs": {
@@ -81,7 +81,7 @@
   },
   "caveats": [
     "One design system (small and well documented) and one agent (Claude Code). Results may not transfer to bigger or messier systems.",
-    "The design the agent gets is the scorer's own render of the human-written page, and the self-check renders with the same browser and settings. So 42 of 60 self-check runs matched the design pixel for pixel, against 7 of 60 with the rules file. The gain held at widths the agent never saw, but two things are still untested: a design image from a different renderer, and a setup that gets the self-check's \"iterate until it matches the design\" instruction without the tool.",
+    "The design the agent gets is the scorer's own render of the human-written page, and the self-check renders with the same browser and settings. So 42 of 60 self-check runs matched the design pixel for pixel, against 7 of 60 with the rules file. The gain held at widths the agent never saw. A follow-up gave the agent a design rendered in another browser, with SDS's web fonts, so it could no longer match the scorer's pixels. The self-check's gain was smaller and not significant (25 vs 17 of 36 passes, +22 points, 95% CI −0.5 to +42, p = 0.09), though it still beat a setup that got only its \"iterate\" instruction (p = 0.03), and that instruction alone did nothing.",
     "The hygiene rules and the 0.90 threshold are judgement calls. The threshold was fixed before the results came in. The rule for local helper components was relaxed after them, which added 5 self-check passes and none for the rules file. Under the original rule the pooled gain still holds (41/60 vs 24/60, p = 0.003), and so does Sonnet's (p = 0.009); Opus's alone does not (p = 0.19).",
     "Fidelity checks how it looks on desktop widths (1280px, plus 1024px and 1440px with the widths command), not behaviour (toggles, sorting) or mobile layouts.",
     "Six pages, and runs of one page mostly agree: in 28 of 48 page × model × setup groups, every run passed or every run failed. The pooled tests describe these six pages. Page by page, the self-check beat the rules file on 4, tied on 1 and lost on 1 (sign test p = 0.38; with six pages it can't go below 0.031). FAQs (2 of 40 passes) and WelcomeHero (every run with the rules file passed) separate the setups least."

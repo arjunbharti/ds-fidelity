@@ -4,9 +4,11 @@ Date: 27 Nov 2026. Everything ran locally on one machine.
 
 Updated 11 Dec 2026 (v1.1): three statements corrected, and two analyses added (pages as the unit, and other viewport widths). See [Corrections](#corrections-v11-11-dec-2026).
 
+Updated 24 Dec 2026 (v1.2): a follow-up gave the agent a design image rendered in another browser. The self-check's gain was smaller, +22 points (p = 0.09), and that test couldn't say whether it holds. See the [renderer test](renderer-test-results.md).
+
 ## Headline
 
-Across 240 runs on Figma's open-source Simple Design System (6 pages × 4 setups × 2 models × 5 runs), the one thing that clearly helped was giving the agent a way to **screenshot its own page and compare it with the design**. What it fixed was gross layout, and the gain held at widths the agent never saw. It is shown on these six pages; whether it holds on others needs more pages (see [Pages as the unit](#pages-as-the-unit)).
+Across 240 runs on Figma's open-source Simple Design System (6 pages × 4 setups × 2 models × 5 runs), the one thing that clearly helped was giving the agent a way to **screenshot its own page and compare it with the design**. What it fixed was gross layout, and the gain held at widths the agent never saw. It is shown on these six pages; whether it holds on others needs more pages (see [Pages as the unit](#pages-as-the-unit)). A follow-up with the design rendered in another browser found a smaller gain that it couldn't confirm (see the [renderer test](renderer-test-results.md)).
 
 | Setup                             | Sonnet pass | Opus pass | Pooled    |
 | --------------------------------- | ----------- | --------- | --------- |
@@ -159,7 +161,7 @@ The agent saw the design and its own page at 1280px only. The `widths` command b
 ## Caveats
 
 - **One design system, one agent.** It's SDS only (a small, well-documented system) and Claude Code only, with no Cursor or Codex. Results may not transfer to bigger or messier design systems.
-- **Self-check advantage partly built in.** The design the agent gets is the scorer's own render of the human-written page (1280px, external images and fonts blocked), and the self-check renders the same way. So 42 of 60 self-check runs matched the design pixel for pixel, against 7 of 60 with rules. The gain held at 1024px, so it is not just fitting the one width it saw. Two things are still untested: a design image from a different renderer, and a setup that gets the self-check's "Iterate until it matches the design" sentence without the tool. Some of the gain may be "seeing what the grader sees", so the gain in a real project may be smaller. A test of both is [planned](renderer-test-plan.md), with how its results will be read fixed before any run.
+- **Self-check advantage partly built in.** The design the agent gets is the scorer's own render of the human-written page (1280px, external images and fonts blocked), and the self-check renders the same way. So 42 of 60 self-check runs matched the design pixel for pixel, against 7 of 60 with rules. The gain held at 1024px, so it is not just fitting the one width it saw. A [follow-up](renderer-test-results.md) tested both of the things that could have built this in. With a design image rendered in WebKit with SDS's web fonts, the self-check passed 25 of 36 runs against 17 of 36 with rules: +22 points (95% CI −0.5 to +42, p = 0.09), too few runs to say whether the gain holds. Sonnet's held (p = 0.04) and Opus's didn't. A setup that got the "Iterate until it matches the design" sentence without the tool did no better than rules (p = 0.81), and the self-check beat it (p = 0.03). So the gain in a real project may be smaller than here.
 - **These rules are my own calls.**
   - Hygiene: an inline style built only from tokens still fails, and a local helper that only composes SDS components passes.
   - Pass threshold: fixed at 0.90 before the results came in.
