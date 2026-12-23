@@ -40,6 +40,22 @@ export interface Setup {
   mcpServers?: JsonObject;
 }
 
+export const BROWSERS = ["chromium", "firefox", "webkit"] as const;
+export type Browser = (typeof BROWSERS)[number];
+
+/**
+ * Design images made apart from the scorer's own renders: the human-written page rendered again
+ * in another browser, with web fonts the study's renders block. Without this, the agent gets the
+ * reference render in pages/.
+ */
+export interface DesignImages {
+  /** folder under the study directory with one <page>.png per page */
+  folder: string;
+  browser: Browser;
+  /** a web-font stylesheet loaded for these renders only */
+  fonts?: string;
+}
+
 /** A planned two-sided comparison of pass rates, reported per model and pooled. */
 export interface Comparison {
   id: string;
@@ -49,6 +65,8 @@ export interface Comparison {
 
 export interface StudyConfig {
   question: string;
+  /** keeps a later study's runs apart from the first's: work/<output>/ and results/<output>/ */
+  output?: string;
   designSystem: DesignSystem;
   agent: string;
   pages: string[];
@@ -60,6 +78,7 @@ export interface StudyConfig {
   allowedTools: string[];
   setups: Setup[];
   comparisons: Comparison[];
+  design?: DesignImages;
 }
 
 const ID = /^[A-Za-z0-9]+$/;
@@ -77,6 +96,21 @@ function unique(ids: string[], at: string) {
     if (seen.has(id)) throw new ShapeError(`${at}: "${id}" appears twice`);
     seen.add(id);
   }
+}
+
+function parseDesign(value: unknown, at: string): DesignImages {
+  const o = asObject(value, at);
+  const folder = asString(o.folder, `${at}.folder`);
+  if (!/^[A-Za-z0-9-]+$/.test(folder)) {
+    throw new ShapeError(`${at}.folder: "${folder}" must be one folder name`);
+  }
+  const browser = asString(o.browser, `${at}.browser`);
+  if (!(BROWSERS as readonly string[]).includes(browser)) {
+    throw new ShapeError(`${at}.browser: expected one of ${BROWSERS.join(", ")}`);
+  }
+  const design: DesignImages = { folder, browser: browser as Browser };
+  if (o.fonts !== undefined) design.fonts = asString(o.fonts, `${at}.fonts`);
+  return design;
 }
 
 function parseSetup(value: unknown, at: string): Setup {
@@ -128,6 +162,8 @@ export function parseConfig(raw: unknown): StudyConfig {
       };
     }),
   };
+  if (o.output !== undefined) config.output = asId(o.output, "output");
+  if (o.design !== undefined) config.design = parseDesign(o.design, "design");
 
   unique(config.pages, "pages");
   unique(

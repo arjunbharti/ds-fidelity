@@ -12,7 +12,7 @@ import path from "node:path";
 import { CLI_PATH } from "../cli-path.js";
 import { componentFile } from "../sds.js";
 import { findSetup, type StudyConfig } from "../study/config.js";
-import { pageFile, runDir, type StudyPaths } from "../study/paths.js";
+import { designImage, runDir, type StudyPaths } from "../study/paths.js";
 import { runId, type RunKey } from "../study/runs.js";
 import { cloneDirectory } from "./clone.js";
 
@@ -49,7 +49,7 @@ function addSelfCheck(workspace: string, page: string) {
 
 /**
  * One isolated workspace per run: a clone of the design system without the page to build, with
- * the design screenshot in task/ and the setup's rules and tools. Existing workspaces are kept.
+ * the design image in task/ and the setup's rules and tools. Existing workspaces are kept.
  */
 export function createWorkspace(config: StudyConfig, paths: StudyPaths, key: RunKey): boolean {
   const workspace = runDir(paths, runId(key));
@@ -60,7 +60,7 @@ export function createWorkspace(config: StudyConfig, paths: StudyPaths, key: Run
   rmSync(path.join(workspace, "dist"), { recursive: true, force: true });
   rmSync(path.join(workspace, componentFile(key.page)), { force: true });
   mkdirSync(path.join(workspace, "task"));
-  copyFileSync(pageFile(paths, key.page, ".png"), path.join(workspace, "task", `${key.page}.png`));
+  copyFileSync(designImage(paths, key.page), path.join(workspace, "task", `${key.page}.png`));
   const setup = findSetup(config, key.setup);
   if (setup.rulesFiles) importRules(workspace);
   else removeRules(workspace);

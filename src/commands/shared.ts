@@ -11,8 +11,8 @@ export interface Study {
 }
 
 export function loadStudy(configFile: string): Study {
-  const paths = studyPaths(configFile);
-  return { config: loadConfig(paths.configFile), paths };
+  const config = loadConfig(studyPaths(configFile).configFile);
+  return { config, paths: studyPaths(configFile, process.cwd(), config) };
 }
 
 /** The runs named on the command line, or every run in the study. */

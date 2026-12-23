@@ -1,8 +1,9 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { chromium, type Page } from "playwright";
+import { chromium, firefox, webkit, type Page } from "playwright";
 import { COMPONENT_CLASS_ROOTS } from "../sds.js";
+import type { Browser, DesignImages } from "../study/config.js";
 import { auditAccessibility } from "./axe.js";
 import { HARNESS_OUT_DIR, writeHarnessFiles } from "./harness-files.js";
 import { probeLayout } from "./layout-probe.js";
@@ -32,28 +33,38 @@ function buildHarness(workspace: string): { ok: boolean; error: string | null } 
   }
 }
 
+const BROWSERS = { chromium, firefox, webkit };
+
+interface PageOptions {
+  width?: number;
+  browser?: Browser;
+  /** origins let through besides the local server, e.g. a web-font host */
+  allow?: string[];
+}
+
 /** Opens the built page with every request outside the local server blocked (fonts, picsum images). */
 async function withBuiltPage<T>(
   workspace: string,
-  use: (page: Page, pageErrors: string[]) => Promise<T>,
-  width = VIEWPORT.width,
+  use: (page: Page, pageErrors: string[], browserVersion: string) => Promise<T>,
+  { width = VIEWPORT.width, browser: name = "chromium", allow = [] }: PageOptions = {},
 ): Promise<T> {
   const server = await serveDirectory(path.join(workspace, HARNESS_OUT_DIR), "harness.html");
-  const browser = await chromium.launch();
+  const browser = await BROWSERS[name].launch();
   try {
     const context = await browser.newContext({
       viewport: { width, height: VIEWPORT.height },
       reducedMotion: "reduce",
     });
     const page = await context.newPage();
+    const origins = [server.origin, ...allow];
     await page.route("**/*", (route) =>
-      route.request().url().startsWith(server.origin) ? route.continue() : route.abort(),
+      origins.some((o) => route.request().url().startsWith(o)) ? route.continue() : route.abort(),
     );
     const pageErrors: string[] = [];
     page.on("pageerror", (e) => pageErrors.push(String(e.message).slice(0, 300)));
     await page.goto(`${server.origin}harness.html`, { waitUntil: "networkidle" });
     await page.waitForTimeout(SETTLE_MS);
-    return await use(page, pageErrors);
+    return await use(page, pageErrors, `${name} ${browser.version()}`);
   } finally {
     await browser.close();
     server.close();
@@ -148,7 +159,7 @@ export async function measureWidths(
         result.layouts[width] = await withBuiltPage(
           repo,
           (browserPage) => measureLayout(browserPage, width),
-          width,
+          { width },
         );
       } catch (error) {
         console.error(`${page} at ${width}px: ${String(error).slice(0, 300)}`);
@@ -158,4 +169,54 @@ export async function measureWidths(
   writeFileSync(`${outPrefix}.layouts.json`, JSON.stringify(result));
   console.log(JSON.stringify({ name: page, build: result.build, widths }));
   return result;
+}
+
+export interface DesignRender {
+  /** browser name and version */
+  browser: string;
+  /** families with at least one web-font face loaded */
+  fonts: string[];
+  layout: Layout;
+}
+
+const FONT_ORIGINS = ["https://fonts.googleapis.com/", "https://fonts.gstatic.com/"];
+
+/**
+ * Renders a human-written page as a design image apart from the scorer's renders: the same build
+ * and 1280px viewport, but the study's browser and web fonts, which the scorer's renders block.
+ * Writes the full-page screenshot to outFile and returns the layout, so the image can be compared
+ * with the reference render.
+ */
+export async function renderDesignImage(
+  workspace: string,
+  page: string,
+  outFile: string,
+  design: DesignImages,
+): Promise<DesignRender> {
+  const repo = path.resolve(workspace);
+  mkdirSync(path.dirname(path.resolve(outFile)), { recursive: true });
+  writeHarnessFiles(repo, page);
+  const build = buildHarness(repo);
+  if (!build.ok) throw new Error(`${page} did not build:\n${build.error}`);
+  const options = { browser: design.browser, allow: design.fonts ? FONT_ORIGINS : [] };
+  return withBuiltPage(
+    repo,
+    async (browserPage, _errors, browser) => {
+      let fonts: string[] = [];
+      if (design.fonts) {
+        await browserPage.addStyleTag({ url: design.fonts });
+        fonts = await browserPage.evaluate(async () => {
+          await document.fonts.ready;
+          const loaded = [...document.fonts].filter((f) => f.status === "loaded");
+          return [...new Set(loaded.map((f) => f.family.replace(/^["']|["']$/g, "")))].sort();
+        });
+        if (!fonts.length) throw new Error(`${page}: no web font loaded from ${design.fonts}`);
+        await browserPage.waitForTimeout(500);
+      }
+      await browserPage.screenshot({ path: outFile, fullPage: true });
+      const layout = await measureLayout(browserPage, VIEWPORT.width);
+      return { browser, fonts, layout };
+    },
+    options,
+  );
 }

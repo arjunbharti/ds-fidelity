@@ -21,11 +21,18 @@ function listFiles(dir: string, base = dir): string[] {
     .filter((file) => path.basename(file) !== ".DS_Store");
 }
 
+/**
+ * A study's results: the files at the top of its folder and the agents' code under code/. Other
+ * folders are left out, such as a later study's results/<output>/.
+ */
 export function collectResults(resultsDir: string): TarEntry[] {
-  return listFiles(resultsDir).map((file) => ({
-    path: `${ARCHIVE_ROOT}/${file.split(path.sep).join("/")}`,
-    data: readFileSync(path.join(resultsDir, file)),
-  }));
+  const ownFiles = (file: string) => !file.includes(path.sep) || file.startsWith(`code${path.sep}`);
+  return listFiles(resultsDir)
+    .filter(ownFiles)
+    .map((file) => ({
+      path: `${ARCHIVE_ROOT}/${file.split(path.sep).join("/")}`,
+      data: readFileSync(path.join(resultsDir, file)),
+    }));
 }
 
 /** What a complete release is missing: per-run files, agent code and the summary. */

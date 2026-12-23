@@ -1,10 +1,10 @@
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { privacyLeaks } from "../src/data/privacy.js";
-import { packArchive, readArchive } from "../src/data/results-archive.js";
+import { collectResults, packArchive, readArchive } from "../src/data/results-archive.js";
 import { readTar, writeTar, type TarEntry } from "../src/data/tar.js";
 
 const entry = (p: string, text: string): TarEntry => ({ path: p, data: Buffer.from(text) });
@@ -35,6 +35,20 @@ describe("tar", () => {
     expect(execFileSync("tar", ["-tzf", file], { encoding: "utf8" }).trim()).toBe(
       "results/one.json",
     );
+  });
+});
+
+describe("collectResults", () => {
+  it("takes the files at the top and code/, not a later study's folder", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "ds-fidelity-"));
+    for (const file of ["a.score.json", "code/a/src/x.tsx", "renderer/b.score.json"]) {
+      mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+      writeFileSync(path.join(dir, file), "{}");
+    }
+    expect(collectResults(dir).map((e) => e.path)).toEqual([
+      "results/a.score.json",
+      "results/code/a/src/x.tsx",
+    ]);
   });
 });
 

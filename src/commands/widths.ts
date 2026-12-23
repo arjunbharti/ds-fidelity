@@ -60,7 +60,7 @@ export const widthsCommand: Command = {
       );
       return 1;
     }
-    const outDir = path.join(paths.work, "widths");
+    const outDir = path.join(paths.studyWork, "widths");
 
     // the human-written pages share one workspace, so one at a time
     const reference: Record<string, WidthLayouts> = {};

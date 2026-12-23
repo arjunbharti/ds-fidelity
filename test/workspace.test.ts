@@ -17,9 +17,9 @@ function write(root: string, files: Record<string, string>) {
 }
 
 /** A stand-in design-system checkout and study folder in a temporary project. */
-function project() {
+function project(options: Parameters<typeof studyPaths>[2] = {}) {
   const root = mkdtempSync(path.join(tmpdir(), "ds-fidelity-"));
-  const paths = studyPaths("study/sds/config.json", root);
+  const paths = studyPaths("study/sds/config.json", root, options);
   write(paths.sds, {
     "package.json": JSON.stringify({ name: "sds", scripts: { build: "vite build" } }, null, 2),
     "src/AGENTS.md": "root rules",
@@ -29,6 +29,7 @@ function project() {
     "dist/index.html": "",
   });
   write(paths.pages, { "FAQs.png": "png" });
+  write(path.join(path.dirname(paths.pages), "design"), { "FAQs.png": "design png" });
   return paths;
 }
 
@@ -47,6 +48,17 @@ describe("createWorkspace", () => {
       "# Project instructions\n@src/AGENTS.md\n@src/data/AGENTS.md\n@src/ui/primitives/AGENTS.md\n",
     );
     expect(createWorkspace(config, paths, key)).toBe(false);
+  });
+
+  it("gives the agent the design image from the folder the config names", () => {
+    const design = { folder: "design", browser: "webkit" as const };
+    const paths = project({ output: "renderer", design });
+    createWorkspace(config, paths, parseRunId(config, "FAQs-rules-opus-1"));
+    const ws = runDir(paths, "FAQs-rules-opus-1");
+    expect(path.relative(paths.root, ws)).toBe(
+      path.join("work", "renderer", "runs", "FAQs-rules-opus-1"),
+    );
+    expect(read(path.join(ws, "task/FAQs.png"))).toBe("design png");
   });
 
   it("deletes every rules file when the setup has none", () => {
